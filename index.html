@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ff6b35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="吴钰的工作台">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<title>吴钰的工作台</title>
+<style>
+:root{
+  --bg:#f8f9fa; --bg2:#ffffff;
+  --card:#ffffff; --card-solid:#ffffff;
+  --border:#e9ecef;
+  --fg:#212529; --fg-dim:#6c757d; --fg-mute:#adb5bd;
+  --primary:#ff6b35; --primary-dim:#fff0eb;
+  --green:#20c997; --green-dim:#e6f9f2;
+  --purple:#9b59b6; --purple-dim:#f5eef8;
+  --blue:#3498db; --blue-dim:#eaf2fb;
+  --yellow:#f1c40f; --red:#e74c3c;
+  --teal:#1abc9c; --pink:#e91e63; --indigo:#5c6bc0;
+  --radius:16px; --radius-sm:12px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior-y:none}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--fg);
+  font-size:12px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:inherit;color:var(--fg);background:#f8f9fa;border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;outline:none;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-dim)}
+input::placeholder,textarea::placeholder{color:var(--fg-mute)}
+
+/* Header */
+.app-header{
+  position:sticky;top:0;z-index:50;
+  padding:calc(var(--safe-top) + 14px) 18px 12px;
+  background:rgba(248,249,250,0.95);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+}
+.header-left .greet{font-size:12px;color:var(--fg-dim);margin-bottom:2px}
+.header-left .date{font-size:15px;font-weight:700}
+.header-right{display:flex;gap:8px}
+.icon-btn{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.icon-btn:active{transform:scale(0.92)}
+.icon-btn svg{width:18px;height:18px;stroke:var(--fg-dim);stroke-width:2;fill:none}
+
+/* Main */
+main{padding:16px 14px 30px;max-width:640px;margin:0 auto;min-height:100vh}
+.panel{display:none;animation:fade .25s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.card-title{font-size:14px;font-weight:600;color:var(--fg-dim);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card-title .dot{width:6px;height:6px;border-radius:50%;background:var(--primary)}
+.section-title{font-size:13px;color:var(--fg-dim);margin:14px 0 8px;font-weight:500;letter-spacing:.5px}
+
+/* Buttons */
+.btn{padding:10px 16px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;background:#f8f9fa;border:1px solid var(--border);color:var(--fg);transition:all .15s}
+.btn:active{transform:scale(0.96)}
+.btn-primary{background:var(--primary);border:none;color:#fff;box-shadow:0 2px 8px rgba(255,107,53,0.3)}
+.btn-block{display:block;width:100%}
+.btn-sm{padding:6px 12px;font-size:13px}
+
+/* Progress bar */
+.progress{height:6px;background:#e9ecef;border-radius:3px;overflow:hidden}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--green),#48e5aa);border-radius:3px;transition:width .3s}
+
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.stat .num{font-size:17px;font-weight:700}
+.stat .lbl{font-size:11px;color:var(--fg-dim);margin-top:2px}
+
+/* Week calendar */
+.week-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.week-day{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 2px;text-align:center;transition:all .15s;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.week-day .dow{font-size:11px;color:var(--fg-dim)}
+.week-day .dnum{font-size:13px;font-weight:600;margin-top:2px}
+.week-day.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.week-day.active .dow,.week-day.active .dnum{color:#fff}
+.week-day.has-items::after{content:'';display:block;width:4px;height:4px;border-radius:50%;background:var(--green);margin:3px auto 0}
+.week-day:active{transform:scale(0.95)}
+
+/* Todo list */
+.todo-add{display:flex;gap:8px;margin-bottom:10px}
+.todo-add input{flex:1}
+.todo-item{display:flex;align-items:center;gap:10px;padding:12px;background:#f8f9fa;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;transition:all .2s}
+.todo-item.done{opacity:.5}
+.todo-item.done .todo-text{text-decoration:line-through;color:var(--fg-dim)}
+.todo-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--fg-mute);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.todo-check.done{background:var(--green);border-color:var(--green)}
+.todo-check.done svg{width:12px;height:12px;stroke:#fff;stroke-width:3;fill:none}
+.todo-text{flex:1;font-size:13px;word-break:break-word}
+.todo-del{color:var(--fg-mute);padding:4px;font-size:18px;opacity:0;transition:opacity .2s}
+.todo-item:active .todo-del,.todo-item .todo-del.show{opacity:1}
+
+/* Side nav (fixed left, collapsible) - LIGHT colorful */
+.sidenav{
+  position:fixed;top:0;left:0;bottom:0;z-index:100;
+  width:48px;
+  background:#fff;
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  padding:calc(var(--safe-top) + 6px) 3px 4px;
+  overflow:hidden;
+}
+.sidenav-header{display:none}
+.nav-list{display:flex;flex-direction:column;gap:4px;flex:1;align-items:center}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:4px 2px;border-radius:6px;
+  color:var(--fg-dim);font-size:9px;font-weight:500;
+  border:1px solid transparent;
+  width:100%;
+}
+.nav-item .nav-icon{
+  width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-size:14px;
+}
+.nav-item .lbl-text{display:block}
+.nav-item.active{background:#fff;border-color:var(--border);box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.nav-item:active{transform:scale(0.97)}
+body{padding-left:48px}
+.nav-fab{display:none}
+
+/* Modal */
+.modal-mask{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.modal-mask.show{display:flex;animation:fade .2s}
+.modal{background:#fff;border:1px solid var(--border);border-radius:20px 20px 0 0;width:100%;max-width:640px;padding:20px;max-height:85vh;overflow-y:auto;animation:slideUp .3s;box-shadow:0 -4px 20px rgba(0,0,0,0.1)}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.modal-close{font-size:22px;color:var(--fg-dim);line-height:1}
+
+/* Form rows */
+.form-row{margin-bottom:12px}
+.form-row label{display:block;font-size:12px;color:var(--fg-dim);margin-bottom:6px}
+.form-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 14px;border-radius:999px;background:#f8f9fa;border:1px solid var(--border);font-size:13px;color:var(--fg-dim);transition:all .15s}
+.chip.active{background:var(--primary-dim);border-color:var(--primary);color:var(--primary)}
+.chip:active{transform:scale(0.95)}
+
+/* List */
+.list-item{background:#f8f9fa;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.list-item .li-main{flex:1;min-width:0}
+.list-item .li-title{font-size:14px;font-weight:500}
+.list-item .li-sub{font-size:12px;color:var(--fg-dim);margin-top:2px}
+.list-item .li-amt{font-size:13px;font-weight:700}
+
+/* Empty */
+.empty{text-align:center;padding:30px 16px;color:var(--fg-mute);font-size:13px}
+.empty svg{width:48px;height:48px;stroke:var(--fg-mute);stroke-width:1.5;fill:none;margin-bottom:8px;opacity:.5}
+
+/* Toast */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(33,37,41,0.9);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;z-index:300;animation:fade .2s;max-width:90%;text-align:center}
+
+/* Segmented */
+.seg{display:flex;background:#f8f9fa;border-radius:var(--radius-sm);padding:3px;margin-bottom:14px;border:1px solid var(--border)}
+.seg button{flex:1;padding:8px;font-size:13px;color:var(--fg-dim);border-radius:8px;font-weight:500}
+.seg button.active{background:var(--primary);color:#fff}
+
+/* Inline svg charts */
+.chart-svg{width:100%;height:auto;display:block}
+
+/* Star rating */
+.stars{display:inline-flex;gap:2px}
+.stars svg{width:18px;height:18px;cursor:pointer}
+
+/* Divider */
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-left">
+    <div class="greet" id="greet">你好</div>
+    <div class="date" id="hdrDate">—</div>
+  </div>
+  <div class="header-right">
+    <button class="icon-btn" id="btnExport" title="导出备份">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+    </button>
+    <button class="icon-btn" id="btnImport" title="导入备份">
+      <svg viewBox="0 0 24 24"><path d="M12 21V9m0 0l-4 4m4-4l4 4M5 3h14"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ 今日 ============ -->
+  <section class="panel active" id="panel-today">
+    <div class="week-cal" id="weekCal"></div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>今日完成度</div>
+      <div class="progress"><div id="todayProgress" style="width:0%"></div></div>
+      <div style="font-size:12px;color:var(--fg-dim);margin-top:8px" id="todayStats">0 / 0</div>
+    </div>
+
+    <div class="seg">
+      <button class="active" data-todo-tab="work">办公</button>
+      <button data-todo-tab="life">生活</button>
+    </div>
+    <div id="todoWork"></div>
+    <div id="todoLife" style="display:none"></div>
+
+    <div class="todo-add">
+      <input id="todoInput" placeholder="添加待办，回车确认" maxlength="60">
+      <button class="btn btn-primary btn-sm" id="btnAddTodo">添加</button>
+    </div>
+  </section>
+
+  <!-- ============ 时政 ============ -->
+  <section class="panel" id="panel-news">
+    <div class="stats-row">
+      <div class="stat"><div class="num" id="newsRead" style="color:var(--primary)">0</div><div class="lbl">本月已读</div></div>
+      <div class="stat"><div class="num" id="newsStreak" style="color:var(--green)">0</div><div class="lbl">连续打卡</div></div>
+      <div class="stat"><div class="num" id="newsBookmarks" style="color:var(--yellow)">0</div><div class="lbl">已收藏</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>今日打卡</div>
+      <div id="newsCheckin">
+        <button class="btn btn-primary btn-block" id="btnNewsCheckin">今日已完成时事学习</button>
+      </div>
+      <div style="font-size:12px;color:var(--fg-dim);margin-top:8px" id="newsCheckinStatus">今天还没打卡</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--green)"></span>热点资讯速览</div>
+      <div style="font-size:13px;color:var(--fg-dim);margin-bottom:10px">每日更新，建议每天浏览 3 条以上保持时政敏感度</div>
+      <div id="newsList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--yellow)"></span>我的收藏</div>
+      <div id="newsBookmarksList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--purple)"></span>资讯来源推荐</div>
+      <div style="font-size:13px;color:var(--fg-dim);line-height:1.8">
+        <div>• <b>人民日报</b> / <b>新华社</b>：权威时政</div>
+        <div>• <b>央视新闻</b>：视频速览</div>
+        <div>• <b>经济日报</b>：经济政策</div>
+        <div>• <b>学习强国</b>：综合学习</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 运动 ============ -->
+  <section class="panel" id="panel-fitness">
+    <div class="stats-row">
+      <div class="stat"><div class="num" id="fitTodayCal" style="color:var(--primary)">0</div><div class="lbl">今日消耗(kcal)</div></div>
+      <div class="stat"><div class="num" id="fitWeekCal" style="color:var(--green)">0</div><div class="lbl">本周(kcal)</div></div>
+      <div class="stat"><div class="num" id="fitWeight" style="color:var(--blue)">—</div><div class="lbl">最新体重(kg)</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--blue)"></span>体重趋势</div>
+      <div id="weightChart"></div>
+      <div class="form-grid2" style="margin-top:12px">
+        <input id="weightInput" type="number" step="0.1" placeholder="今日体重 kg">
+        <button class="btn btn-primary btn-sm" id="btnAddWeight">记录</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--primary)"></span>今日运动</div>
+      <div id="fitRecords"></div>
+      <button class="btn btn-block" id="btnAddFitRec" style="margin-top:8px">+ 添加运动记录</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--green)"></span>本周计划</div>
+      <div id="fitPlan"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--purple)"></span>运动推荐</div>
+      <div class="chips" id="fitGoalChips" style="margin-bottom:12px"></div>
+      <div id="fitRecommend"></div>
+    </div>
+
+    <div class="card" style="text-align:center">
+      <div style="font-size:13px;color:var(--fg-dim);margin-bottom:8px">华为手表数据接入</div>
+      <button class="btn btn-sm" id="btnWatchSync">同步手表数据</button>
+    </div>
+  </section>
+
+  <!-- ============ 英语 ============ -->
+  <section class="panel" id="panel-english">
+    <div class="stats-row">
+      <div class="stat"><div class="num" id="engLearned" style="color:var(--purple)">0</div><div class="lbl">已学单词</div></div>
+      <div class="stat"><div class="num" id="engWrong" style="color:var(--primary)">0</div><div class="lbl">错词本</div></div>
+      <div class="stat"><div class="num" id="engGrammar" style="color:var(--green)">0</div><div class="lbl">语法闯关</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--purple)"></span>今日单词</div>
+      <div id="engWords"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--primary)"></span>语法闯关</div>
+      <div id="engGrammarList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--green)"></span>口语练习</div>
+      <div style="font-size:13px;color:var(--fg-dim);margin-bottom:10px">点击句子朗读，再点击麦克风跟读对比</div>
+      <div id="engSpeak"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--blue)"></span>错词本</div>
+      <div id="engWrongList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 经济师 ============ -->
+  <section class="panel" id="panel-economist">
+    <div class="stats-row">
+      <div class="stat"><div class="num" id="ecoDone" style="color:var(--green)">0</div><div class="lbl">已做题数</div></div>
+      <div class="stat"><div class="num" id="ecoCorrect" style="color:var(--primary)">0%</div><div class="lbl">正确率</div></div>
+      <div class="stat"><div class="num" id="ecoWrong" style="color:var(--red)">0</div><div class="lbl">错题本</div></div>
+    </div>
+
+    <div class="seg">
+      <button class="active" data-eco-tab="chapters">章节刷题</button>
+      <button data-eco-tab="wrong">错题本</button>
+    </div>
+    <div id="ecoChapters"></div>
+    <div id="ecoWrongList" style="display:none"></div>
+  </section>
+
+  <!-- ============ 读书 ============ -->
+  <section class="panel" id="panel-reading">
+    <div class="stats-row">
+      <div class="stat"><div class="num" id="rdDone" style="color:var(--green)">0</div><div class="lbl">已读</div></div>
+      <div class="stat"><div class="num" id="rdReading" style="color:var(--primary)">0</div><div class="lbl">在读</div></div>
+      <div class="stat"><div class="num" id="rdPages" style="color:var(--blue)">0</div><div class="lbl">累计页数</div></div>
+    </div>
+
+    <div class="seg">
+      <button class="active" data-rd-tab="recommend">推荐书单</button>
+      <button data-rd-tab="shelf">我的书架</button>
+    </div>
+    <div id="rdRecommend"></div>
+    <div id="rdShelf" style="display:none"></div>
+  </section>
+
+  <!-- ============ 记账 ============ -->
+  <section class="panel" id="panel-account">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <button class="icon-btn" id="accPrevMonth" style="transform:rotate(180deg)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div style="font-weight:600" id="accMonthLabel">—</div>
+        <button class="icon-btn" id="accNextMonth"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="stats-row" style="margin-bottom:0">
+        <div class="stat"><div class="num" id="accIncome" style="color:var(--green);font-size:17px">0</div><div class="lbl">收入</div></div>
+        <div class="stat"><div class="num" id="accExpense" style="color:var(--primary);font-size:17px">0</div><div class="lbl">支出</div></div>
+        <div class="stat"><div class="num" id="accBalance" style="color:var(--blue);font-size:17px">0</div><div class="lbl">结余</div></div>
+      </div>
+      <div id="accCategoryChart" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--blue)"></span>预算</div>
+      <div class="progress"><div id="accBudgetBar" style="width:0%;background:linear-gradient(90deg,var(--blue),#60a5fa)"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--fg-dim);margin-top:6px">
+        <span id="accBudgetUsed">已花 ¥0</span>
+        <span id="accBudgetTotal">预算 ¥0</span>
+      </div>
+      <button class="btn btn-sm" id="btnSetBudget" style="margin-top:8px">设置预算</button>
+    </div>
+
+    <button class="btn btn-primary btn-block" id="btnAddEntry" style="margin-bottom:14px">+ 记一笔</button>
+    <div id="accEntries"></div>
+  </section>
+
+  <!-- ============ 育儿 ============ -->
+  <section class="panel" id="panel-parenting">
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:#00bcd4"></span>按年龄段查找</div>
+      <div style="font-size:12px;color:var(--fg-dim);margin-bottom:12px">选择宝宝年龄段，查看对应育儿知识</div>
+      <div class="chips" id="parentAgeChips"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--primary)"></span>搜索育儿问题</div>
+      <div class="todo-add" style="margin-bottom:10px">
+        <input id="parentSearch" placeholder="如：发烧怎么办、辅食、睡眠..." maxlength="30">
+        <button class="btn btn-primary btn-sm" id="btnParentSearch">搜索</button>
+      </div>
+      <div id="parentResults"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--green)"></span>热门话题</div>
+      <div id="parentHot"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot" style="background:var(--yellow)"></span>我的收藏</div>
+      <div id="parentSaved"></div>
+    </div>
+  </section>
+</main>
+
+<aside class="sidenav" id="sidenav">
+  <div class="sidenav-header">
+    <div class="brand">吴钰的工作台</div>
+  </div>
+  <nav class="nav-list">
+    <button class="nav-item active" data-panel="today">
+      <span class="nav-icon" style="background:#fff3e0;color:#ff9800">📅</span>
+      <span class="lbl-text">今日</span>
+    </button>
+    <button class="nav-item" data-panel="news">
+      <span class="nav-icon" style="background:#e3f2fd;color:#2196f3">📰</span>
+      <span class="lbl-text">时政</span>
+    </button>
+    <button class="nav-item" data-panel="fitness">
+      <span class="nav-icon" style="background:#e8f5e9;color:#4caf50">🏃</span>
+      <span class="lbl-text">运动</span>
+    </button>
+    <button class="nav-item" data-panel="english">
+      <span class="nav-icon" style="background:#f3e5f5;color:#9c27b0">🗣️</span>
+      <span class="lbl-text">英语</span>
+    </button>
+    <button class="nav-item" data-panel="economist">
+      <span class="nav-icon" style="background:#e0f2f1;color:#009688">📊</span>
+      <span class="lbl-text">经济师</span>
+    </button>
+    <button class="nav-item" data-panel="reading">
+      <span class="nav-icon" style="background:#fce4ec;color:#e91e63">📚</span>
+      <span class="lbl-text">读书</span>
+    </button>
+    <button class="nav-item" data-panel="account">
+      <span class="nav-icon" style="background:#e8eaf6;color:#3f51b5">💰</span>
+      <span class="lbl-text">记账</span>
+    </button>
+    <button class="nav-item" data-panel="parenting">
+      <span class="nav-icon" style="background:#e0f7fa;color:#00bcd4">👶</span>
+      <span class="lbl-text">育儿</span>
+    </button>
+  </nav>
+</aside>
+
+<!-- Modal container -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<input type="file" id="importFile" accept="application/json" style="display:none">
+
+<script>
+/* =========================================================
+   Storage Layer
+========================================================= */
+const DB = {
+  get(key, def){
+    try{ const v = localStorage.getItem(key); return v? JSON.parse(v) : def; }
+    catch(e){ return def; }
+  },
+  set(key, val){ localStorage.setItem(key, JSON.stringify(val)); },
+  del(key){ localStorage.removeItem(key); }
+};
+const K = {
+  todo:'wb_todo_v1', news:'wb_news_v1', fit:'wb_fitness_v1', eng:'wb_english_v1',
+  eco:'wb_economist_v1', rd:'wb_reading_v1', acc:'wb_account_v1', parenting:'wb_parenting_v1',
+  set:'wb_settings_v1'
+};
+
+/* Default data */
+function defaultData(){
+  return {
+    todo:{},
+    news:{checkins:{}, bookmarks:[], readLog:{}},
+    fit:{weights:[],records:[],plan:{},goal:'减脂'},
+    eng:{learned:[],wrong:[],grammarProgress:{},stats:{days:0}},
+    eco:{done:{},wrong:[],dailyTarget:20,dailyDone:{},streak:0,lastStudyDate:null},
+    rd:{shelf:{want:[],reading:[],done:[]}},
+    acc:{entries:[],budget:3000},
+    parenting:{saved:[]},
+    set:{userName:'吴钰',carryOver:true}
+  };
+}
+let state = {
+  todo: DB.get(K.todo, {}),
+  news: DB.get(K.news, {checkins:{}, bookmarks:[], readLog:{}}),
+  fit: DB.get(K.fit, {weights:[],records:[],plan:{},goal:'减脂'}),
+  eng: DB.get(K.eng, {learned:[],wrong:[],grammarProgress:{},stats:{days:0}}),
+  eco: DB.get(K.eco, {done:{},wrong:[],dailyTarget:20,dailyDone:{},streak:0,lastStudyDate:null}),
+  rd: DB.get(K.rd, {shelf:{want:[],reading:[],done:[]}}),
+  acc: DB.get(K.acc, {entries:[],budget:3000}),
+  parenting: DB.get(K.parenting, {saved:[]}),
+  set: DB.get(K.set, {userName:'',carryOver:true})
+};
+function save(key){
+  DB.set(K[key], state[key]);
+}
+
+/* =========================================================
+   Utils
+========================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+function fmtDate(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function todayStr(){ return fmtDate(new Date()); }
+function parseDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function toast(msg){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),300); },1800);
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* Modal */
+function openModal(html){
+  $('#modalBox').innerHTML = html;
+  $('#modalMask').classList.add('show');
+}
+function closeModal(){ $('#modalMask').classList.remove('show'); }
+$('#modalMask').addEventListener('click', e=>{ if(e.target.id==='modalMask') closeModal(); });
+
+/* =========================================================
+   Tab navigation
+========================================================= */
+$$('.nav-item').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    const p = tab.dataset.panel;
+    $$('.nav-item').forEach(t=>t.classList.remove('active'));
+    $$('.panel').forEach(pp=>pp.classList.remove('active'));
+    tab.classList.add('active');
+    $('#panel-'+p).classList.add('active');
+    window.scrollTo(0,0);
+    // refresh panel
+    if(p==='today') renderTodo();
+    if(p==='news') renderNews();
+    if(p==='fitness') renderFitness();
+    if(p==='english') renderEnglish();
+    if(p==='economist') renderEconomist();
+    if(p==='reading') renderReading();
+    if(p==='account') renderAccount();
+    if(p==='parenting') renderParenting();
+  });
+});
+// 导航栏：固定不可折叠
+const sidenav = $('#sidenav');
+sidenav.classList.remove('collapsed');
+document.body.classList.remove('nav-expanded','nav-collapsed');
+
+/* Header */
+function renderHeader(){
+  const now = new Date();
+  const h = now.getHours();
+  const greet = h<6?'夜深了':h<11?'早上好':h<14?'中午好':h<18?'下午好':h<23?'晚上好':'夜深了';
+  const name = state.set.userName || '';
+  $('#greet').textContent = greet + (name?('，'+name):'');
+  const wk = ['日','一','二','三','四','五','六'][now.getDay()];
+  $('#hdrDate').textContent = `${now.getMonth()+1}月${now.getDate()}日 周${wk}`;
+}
+renderHeader();
+
+/* PWA Service Worker */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(err => console.log('SW reg failed:', err));
+}
+
+/* =========================================================
+   TODAY module
+========================================================= */
+let currentTodoDate = todayStr();
+let todoTab = 'work';
+
+function getWeekDates(){
+  const d = parseDate(currentTodoDate);
+  const day = d.getDay()===0?7:d.getDay();
+  const monday = new Date(d); monday.setDate(d.getDate()-day+1);
+  const arr=[];
+  for(let i=0;i<7;i++){ const x=new Date(monday); x.setDate(monday.getDate()+i); arr.push(x); }
+  return arr;
+}
+function renderWeekCal(){
+  const days = getWeekDates();
+  const dows = ['一','二','三','四','五','六','日'];
+  const today = todayStr();
+  $('#weekCal').innerHTML = days.map((d,i)=>{
+    const ds = fmtDate(d);
+    const hasItems = state.todo[ds] && (state.todo[ds].work.length || state.todo[ds].life.length);
+    return `<div class="week-day ${ds===currentTodoDate?'active':''} ${ds===today?'':''} ${hasItems?'has-items':''}" data-date="${ds}">
+      <div class="dow">${dows[i]}</div><div class="dnum">${d.getDate()}</div>
+    </div>`;
+  }).join('');
+  $$('#weekCal .week-day').forEach(el=>el.addEventListener('click',()=>{
+    currentTodoDate = el.dataset.date; renderTodo();
+  }));
+}
+function ensureTodo(date){
+  if(!state.todo[date]) state.todo[date] = {work:[],life:[]};
+  return state.todo[date];
+}
+function renderTodo(){
+  renderWeekCal();
+  const data = ensureTodo(currentTodoDate);
+  const all = [...data.work, ...data.life];
+  const done = all.filter(t=>t.done).length;
+  const pct = all.length? Math.round(done/all.length*100):0;
+  $('#todayProgress').style.width = pct+'%';
+  $('#todayStats').textContent = `${done} / ${all.length} · ${pct}%`;
+
+  const renderList = (items, type) => items.map((t,i)=>`
+    <div class="todo-item ${t.done?'done':''}" data-type="${type}" data-idx="${i}">
+      <div class="todo-check ${t.done?'done':''}" data-action="toggle">${t.done?'<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>':''}</div>
+      <div class="todo-text">${escapeHtml(t.text)}</div>
+      <button class="todo-del show" data-action="del">×</button>
+    </div>
+  `).join('') || `<div class="empty">还没有任务，添加一条吧</div>`;
+  $('#todoWork').innerHTML = renderList(data.work, 'work');
+  $('#todoLife').innerHTML = renderList(data.life, 'life');
+
+  $$('#todoWork .todo-item, #todoLife .todo-item').forEach(el=>{
+    el.querySelector('[data-action="toggle"]').addEventListener('click',()=>{
+      const {type, idx} = el.dataset;
+      state.todo[currentTodoDate][type][idx].done = !state.todo[currentTodoDate][type][idx].done;
+      save('todo'); renderTodo();
+    });
+    el.querySelector('[data-action="del"]').addEventListener('click',()=>{
+      const {type, idx} = el.dataset;
+      state.todo[currentTodoDate][type].splice(idx,1);
+      save('todo'); renderTodo();
+    });
+  });
+}
+$$('[data-todo-tab]').forEach(b=>b.addEventListener('click',()=>{
+  $$('[data-todo-tab]').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  todoTab = b.dataset.todoTab;
+  $('#todoWork').style.display = todoTab==='work'?'block':'none';
+  $('#todoLife').style.display = todoTab==='life'?'block':'none';
+}));
+function addTodo(){
+  const inp = $('#todoInput');
+  const text = inp.value.trim();
+  if(!text) return;
+  ensureTodo(currentTodoDate)[todoTab].push({text, done:false});
+  save('todo'); inp.value=''; renderTodo();
+}
+$('#btnAddTodo').addEventListener('click', addTodo);
+$('#todoInput').addEventListener('keydown', e=>{ if(e.key==='Enter') addTodo(); });
+
+renderTodo();
+
+/* =========================================================
+   NEWS module (时事政治)
+========================================================= */
+const NEWS_CATS = [
+  {id:'domestic', name:'国内时政', color:'#ff6b35'},
+  {id:'intl', name:'国际要闻', color:'#3b82f6'},
+  {id:'economy', name:'财经政策', color:'#10b981'},
+  {id:'society', name:'社会民生', color:'#8b5cf6'},
+  {id:'tech', name:'科技产业', color:'#06b6d4'}
+];
+// 内置每日资讯示例库（按日期种子轮换展示，激励每日浏览）
+const NEWS_POOL = [
+  {cat:'domestic', title:'全国两会关注：审议政府工作报告', src:'新华社', url:'https://www.xinhuanet.com/politics/'},
+  {cat:'domestic', title:'国务院常务会议部署稳增长措施', src:'人民日报', url:'http://www.people.com.cn/GB/shizheng/'},
+  {cat:'intl', title:'金砖国家领导人会晤成果发布', src:'央视新闻', url:'https://news.cctv.com/world/'},
+  {cat:'intl', title:'联合国大会一般性辩论聚焦可持续发展', src:'新华社', url:'https://www.xinhuanet.com/world/'},
+  {cat:'economy', title:'央行发布最新货币政策执行报告', src:'经济日报', url:'http://www.ce.cn/macro/'},
+  {cat:'economy', title:'财政部明确新一轮减税降费政策方向', src:'人民日报', url:'http://finance.people.com.cn/'},
+  {cat:'economy', title:'国家统计局公布季度经济运行数据', src:'新华社', url:'https://www.xinhuanet.com/fortune/'},
+  {cat:'society', title:'医保目录调整：更多救命药纳入报销', src:'人民日报', url:'http://society.people.com.cn/'},
+  {cat:'society', title:'教育部部署高校毕业生就业工作', src:'央视新闻', url:'https://news.cctv.com/society/'},
+  {cat:'tech', title:'国家加大关键核心技术攻关支持力度', src:'新华社', url:'https://www.xinhuanet.com/tech/'},
+  {cat:'tech', title:'人工智能与实体经济深度融合新进展', src:'经济日报', url:'http://tech.ce.cn/'},
+  {cat:'domestic', title:'中央经济工作会议定调明年发展主线', src:'人民日报', url:'http://politics.people.com.cn/'},
+  {cat:'intl', title:'APEC 峰会聚焦区域经济一体化', src:'央视新闻', url:'https://news.cctv.com/world/'},
+  {cat:'economy', title:'发改委发布扩大内需实施方案', src:'经济日报', url:'http://www.ce.cn/'},
+  {cat:'society', title:'乡村振兴重点帮扶县名单更新', src:'新华社', url:'https://www.xinhuanet.com/politics/'},
+  {cat:'tech', title:'新能源产业发展规划新阶段目标明确', src:'人民日报', url:'http://scitech.people.com.cn/'}
+];
+
+function newsSeed(date){
+  const d = new Date(date);
+  return d.getFullYear()*1000 + d.getMonth()*31 + d.getDate();
+}
+function getDailyNews(){
+  const seed = newsSeed(todayStr());
+  // 每天展示 6 条，按种子轮换
+  const result = [];
+  for(let i=0;i<6;i++){
+    result.push(NEWS_POOL[(seed+i) % NEWS_POOL.length]);
+  }
+  // 去重
+  const seen = new Set(); return result.filter(n=>{ if(seen.has(n.title)) return false; seen.add(n.title); return true; });
+}
+function calcNewsStreak(){
+  const days = Object.keys(state.news.checkins).filter(k=>state.news.checkins[k]).sort();
+  if(days.length===0) return 0;
+  let streak=0; const today=new Date();
+  for(let i=0;i<365;i++){
+    const d=new Date(today); d.setDate(today.getDate()-i);
+    const ds=fmtDate(d);
+    if(state.news.checkins[ds]) streak++;
+    else if(i===0) continue; // 今天没打也不算断
+    else break;
+  }
+  return streak;
+}
+function renderNews(){
+  const today = todayStr();
+  const monthKey = today.slice(0,7);
+  const monthRead = Object.keys(state.news.checkins).filter(k=>k.startsWith(monthKey) && state.news.checkins[k]).length;
+  $('#newsRead').textContent = monthRead;
+  $('#newsStreak').textContent = calcNewsStreak();
+  $('#newsBookmarks').textContent = state.news.bookmarks.length;
+
+  // 打卡
+  const checked = state.news.checkins[today];
+  if(checked){
+    $('#newsCheckin').innerHTML = `<div style="text-align:center;padding:14px;background:var(--green-dim);border-radius:10px;color:var(--green);font-weight:600">✓ 今日已完成时事学习</div>`;
+    $('#newsCheckinStatus').textContent = `已打卡 · ${checked}`;
+  } else {
+    $('#newsCheckinStatus').textContent = '今天还没打卡，看完资讯记得回来打卡';
+  }
+  $('#btnNewsCheckin').onclick = ()=>{
+    state.news.checkins[today] = new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+    save('news'); renderNews(); toast('打卡成功，保持关注！');
+  };
+
+  // 资讯列表
+  const daily = getDailyNews();
+  $('#newsList').innerHTML = daily.map((n,i)=>{
+    const cat = NEWS_CATS.find(c=>c.id===n.cat);
+    const isRead = state.news.readLog[today] && state.news.readLog[today].includes(n.title);
+    const isBm = state.news.bookmarks.find(b=>b.title===n.title);
+    return `<div class="list-item" style="display:block">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
+        <div style="flex:1">
+          <div style="font-size:11px;color:${cat.color};background:${cat.color}22;padding:2px 8px;border-radius:6px;display:inline-block;margin-bottom:6px">${cat.name}</div>
+          <div style="font-size:14px;font-weight:500;${isRead?'color:var(--fg-dim);':''}">${n.title}</div>
+          <div style="font-size:11px;color:var(--fg-mute);margin-top:4px">来源：${n.src}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <a href="${n.url}" target="_blank" class="btn btn-sm btn-primary" style="text-decoration:none" data-read="${i}">阅读</a>
+        <button class="btn btn-sm" data-bm="${i}">${isBm?'已收藏':'收藏'}</button>
+        <button class="btn btn-sm" data-mark="${i}">${isRead?'已读':'标记已读'}</button>
+      </div>
+    </div>`;
+  }).join('');
+  // bind
+  $$('#newsList [data-read]').forEach(a=>a.addEventListener('click',()=>{
+    const i=+a.dataset.read; const n=daily[i];
+    if(!state.news.readLog[today]) state.news.readLog[today]=[];
+    if(!state.news.readLog[today].includes(n.title)) state.news.readLog[today].push(n.title);
+    save('news');
+  }));
+  $$('#newsList [data-bm]').forEach(b=>b.addEventListener('click',()=>{
+    const i=+b.dataset.bm; const n=daily[i];
+    const idx = state.news.bookmarks.findIndex(x=>x.title===n.title);
+    if(idx>=0){ state.news.bookmarks.splice(idx,1); toast('已取消收藏'); }
+    else { state.news.bookmarks.push({title:n.title, src:n.src, url:n.url, cat:n.cat, date:today}); toast('已收藏'); }
+    save('news'); renderNews();
+  }));
+  $$('#newsList [data-mark]').forEach(b=>b.addEventListener('click',()=>{
+    const i=+b.dataset.mark; const n=daily[i];
+    if(!state.news.readLog[today]) state.news.readLog[today]=[];
+    if(!state.news.readLog[today].includes(n.title)) state.news.readLog[today].push(n.title);
+    save('news'); renderNews();
+  }));
+
+  // 收藏列表
+  $('#newsBookmarksList').innerHTML = state.news.bookmarks.length? state.news.bookmarks.map((b,i)=>{
+    const cat = NEWS_CATS.find(c=>c.id===b.cat);
+    return `<div class="list-item" style="display:block">
+      <div style="font-size:11px;color:${cat.color};margin-bottom:4px">${cat.name} · ${b.date}</div>
+      <div style="font-size:14px;font-weight:500">${b.title}</div>
+      <div style="font-size:11px;color:var(--fg-mute);margin-top:4px">来源：${b.src}</div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <a href="${b.url}" target="_blank" class="btn btn-sm btn-primary" style="text-decoration:none">阅读</a>
+        <button class="btn btn-sm" data-rmbm="${i}" style="color:var(--red)">删除</button>
+      </div>
+    </div>`;
+  }).join('') : `<div class="empty">还没有收藏，看到重要资讯记得收藏</div>`;
+  $$('#newsBookmarksList [data-rmbm]').forEach(b=>b.addEventListener('click',()=>{
+    state.news.bookmarks.splice(+b.dataset.rmbm,1);
+    save('news'); renderNews();
+  }));
+}
+
+/* =========================================================
+   FITNESS module
+========================================================= */
+const FIT_TYPES = ['跑步','力量训练','HIIT','瑜伽','骑行','游泳','跳绳','其他'];
+const FIT_MET = { // 每分钟消耗热量参考(kcal/min, 按70kg估算)
+  '跑步':10, '力量训练':6, 'HIIT':12, '瑜伽':3, '骑行':8, '游泳':9, '跳绳':11, '其他':5
+};
+const FIT_RECOMMEND = {
+  '减脂':[
+    {name:'慢跑 30 分钟', desc:'中等配速，心率维持 130-150', cal:300, type:'跑步'},
+    {name:'HIIT 全身训练', desc:'4 组 × (开合跳/高抬腿/波比跳/平板)', cal:250, type:'HIIT'},
+    {name:'跳绳间歇', desc:'1 分钟跳绳 + 30 秒休息 × 10 组', cal:220, type:'跳绳'},
+    {name:'骑行 40 分钟', desc:'保持均匀呼吸', cal:320, type:'骑行'}
+  ],
+  '增肌':[
+    {name:'上肢力量日', desc:'卧推 4×8 / 引体 4×6 / 推举 4×10', cal:200, type:'力量训练'},
+    {name:'下肢力量日', desc:'深蹲 4×8 / 硬拉 4×6 / 弓步 3×12', cal:240, type:'力量训练'},
+    {name:'核心训练', desc:'卷腹/俄罗斯转体/平板支撑', cal:150, type:'力量训练'}
+  ],
+  '塑形':[
+    {name:'瑜伽流 45 分钟', desc:'拜日式 A+B 序列', cal:180, type:'瑜伽'},
+    {name:'普拉提 30 分钟', desc:'核心控制 + 呼吸', cal:140, type:'瑜伽'},
+    {name:'塑形小器械', desc:'弹力带 + 哑铃组合', cal:200, type:'力量训练'}
+  ]
+};
+const FIT_DOW = ['周一','周二','周三','周四','周五','周六','周日'];
+
+function renderFitness(){
+  // stats
+  const today = todayStr();
+  const todayRecs = state.fit.records.filter(r=>r.date===today);
+  const todayCal = todayRecs.reduce((s,r)=>s+(+r.calories||0),0);
+  const week = getWeekDates().map(fmtDate);
+  const weekRecs = state.fit.records.filter(r=>week.includes(r.date));
+  const weekCal = weekRecs.reduce((s,r)=>s+(+r.calories||0),0);
+  $('#fitTodayCal').textContent = todayCal;
+  $('#fitWeekCal').textContent = weekCal;
+  $('#fitWeight').textContent = state.fit.weights.length? state.fit.weights[state.fit.weights.length-1].kg : '—';
+
+  renderWeightChart();
+  renderFitRecords();
+  renderFitPlan();
+  renderFitRecommend();
+}
+function renderWeightChart(){
+  const ws = state.fit.weights.slice(-30);
+  const box = $('#weightChart');
+  if(ws.length<2){
+    box.innerHTML = `<div class="empty">连续记录 2 天以上即可看到趋势曲线</div>`;
+    return;
+  }
+  const W=300,H=120,pad=20;
+  const kgs = ws.map(w=>+w.kg);
+  const min = Math.min(...kgs)-0.5, max = Math.max(...kgs)+0.5;
+  const range = max-min || 1;
+  const pts = ws.map((w,i)=>{
+    const x = pad + (W-2*pad) * i/(ws.length-1);
+    const y = H-pad - (H-2*pad) * (+w.kg-min)/range;
+    return [x,y];
+  });
+  const path = pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const area = path + ` L${pts[pts.length-1][0].toFixed(1)} ${H-pad} L${pad} ${H-pad} Z`;
+  // target line (assume target = min)
+  const ty = H-pad - (H-2*pad) * (Math.min(...kgs)-min)/range;
+  const labels = ws.map(w=>w.kg);
+  box.innerHTML = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">
+    <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="${area}" fill="url(#wg)"/>
+    <path d="${path}" stroke="#3b82f6" stroke-width="2" fill="none"/>
+    <line x1="${pad}" y1="${ty}" x2="${W-pad}" y2="${ty}" stroke="#10b981" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+    <text x="${pad}" y="${ty-4}" fill="#10b981" font-size="9">目标 ${Math.min(...kgs).toFixed(1)}</text>
+    <text x="${pad}" y="14" fill="#94a3b8" font-size="9">${ws[0].kg} kg</text>
+    <text x="${W-pad-30}" y="14" fill="#94a3b8" font-size="9">${ws[ws.length-1].kg} kg</text>
+  </svg>`;
+}
+$('#btnAddWeight').addEventListener('click',()=>{
+  const v = parseFloat($('#weightInput').value);
+  if(!v || v<=0 || v>300){ toast('请输入有效体重'); return; }
+  const today = todayStr();
+  const idx = state.fit.weights.findIndex(w=>w.date===today);
+  if(idx>=0) state.fit.weights[idx].kg = v;
+  else state.fit.weights.push({date:today, kg:v});
+  state.fit.weights.sort((a,b)=>a.date<b.date?-1:1);
+  save('fit'); $('#weightInput').value=''; renderFitness(); toast('已记录体重');
+});
+function renderFitRecords(){
+  const today = todayStr();
+  const recs = state.fit.records.filter(r=>r.date===today);
+  $('#fitRecords').innerHTML = recs.length? recs.map((r,i)=>`
+    <div class="list-item">
+      <div class="li-main">
+        <div class="li-title">${escapeHtml(r.type)} · ${r.duration} 分钟</div>
+        <div class="li-sub">${r.calories} kcal${r.note?' · '+escapeHtml(r.note):''}</div>
+      </div>
+      <button class="todo-del show" data-del="${r.id}">×</button>
+    </div>
+  `).join('') : `<div class="empty">今日还没有运动记录</div>`;
+  $$('#fitRecords [data-del]').forEach(b=>b.addEventListener('click',()=>{
+    state.fit.records = state.fit.records.filter(r=>r.id!==b.dataset.del);
+    save('fit'); renderFitness();
+  }));
+}
+$('#btnAddFitRec').addEventListener('click',()=>{
+  openModal(`
+    <div class="modal-title">添加运动记录<button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="form-row"><label>运动类型</label>
+      <div class="chips" id="fitTypeChips">
+        ${FIT_TYPES.map((t,i)=>`<button class="chip ${i===0?'active':''}" data-type="${t}">${t}</button>`).join('')}
+      </div>
+    </div>
+    <div class="form-grid2">
+      <div class="form-row"><label>时长(分钟)</label><input id="fitDur" type="number" value="30"></div>
+      <div class="form-row"><label>消耗热量(kcal)</label><input id="fitCal" type="number" placeholder="留空自动估算"></div>
+    </div>
+    <div class="form-row"><label>备注</label><input id="fitNote" placeholder="如：晨跑/健身房"></div>
+    <button class="btn btn-primary btn-block" id="fitSave">保存</button>
+  `);
+  let selType='跑步';
+  $$('#fitTypeChips .chip').forEach(c=>c.addEventListener('click',()=>{
+    $$('#fitTypeChips .chip').forEach(x=>x.classList.remove('active'));
+    c.classList.add('active'); selType=c.dataset.type;
+    const dur=parseInt($('#fitDur').value)||30;
+    $('#fitCal').placeholder = `约 ${Math.round(dur*FIT_MET[selType])} kcal`;
+  }));
+  $('#fitDur').addEventListener('input',()=>{
+    const dur=parseInt($('#fitDur').value)||30;
+    $('#fitCal').placeholder = `约 ${Math.round(dur*FIT_MET[selType])} kcal`;
+  });
+  $('#fitSave').addEventListener('click',()=>{
+    const dur = parseInt($('#fitDur').value)||0;
+    let cal = parseFloat($('#fitCal').value);
+    if(!cal) cal = Math.round(dur * FIT_MET[selType]);
+    state.fit.records.push({id:uid(), date:todayStr(), type:selType, duration:dur, calories:cal, note:$('#fitNote').value.trim()});
+    save('fit'); closeModal(); renderFitness(); toast('已添加运动记录');
+  });
+});
+function renderFitPlan(){
+  if(Object.keys(state.fit.plan).length===0){
+    // default plan
+    state.fit.plan = {mon:'慢跑 30 分钟', tue:'上肢力量', wed:'瑜伽/休息', thu:'下肢力量', fri:'HIIT 20 分钟', sat:'骑行 40 分钟', sun:'休息'};
+  }
+  const keys=['mon','tue','wed','thu','fri','sat','sun'];
+  $('#fitPlan').innerHTML = keys.map((k,i)=>`
+    <div class="list-item">
+      <div class="li-main"><div class="li-title">${FIT_DOW[i]}</div></div>
+      <input value="${escapeHtml(state.fit.plan[k]||'')}" data-plan="${k}" style="flex:1;background:transparent;border:none;font-size:14px">
+    </div>
+  `).join('');
+  $$('#fitPlan [data-plan]').forEach(inp=>inp.addEventListener('change',()=>{
+    state.fit.plan[inp.dataset.plan] = inp.value; save('fit');
+  }));
+}
+function renderFitRecommend(){
+  const goals = ['减脂','增肌','塑形'];
+  $('#fitGoalChips').innerHTML = goals.map(g=>`<button class="chip ${g===state.fit.goal?'active':''}" data-goal="${g}">${g}</button>`).join('');
+  $$('#fitGoalChips .chip').forEach(c=>c.addEventListener('click',()=>{
+    state.fit.goal = c.dataset.goal; save('fit'); renderFitRecommend();
+  }));
+  const list = FIT_RECOMMEND[state.fit.goal]||[];
+  $('#fitRecommend').innerHTML = list.map(r=>`
+    <div class="list-item">
+      <div class="li-main">
+        <div class="li-title">${escapeHtml(r.name)}</div>
+        <div class="li-sub">${escapeHtml(r.desc)} · 约 ${r.cal} kcal</div>
+      </div>
+      <button class="btn btn-sm btn-primary" data-rec="${r.name}">加入计划</button>
+    </div>
+  `).join('');
+  $$('#fitRecommend [data-rec]').forEach(b=>b.addEventListener('click',()=>{
+    // 加入今日记录
+    const rec = list.find(r=>r.name===b.dataset.rec);
+    state.fit.records.push({id:uid(), date:todayStr(), type:rec.type, duration:30, calories:rec.cal, note:rec.name});
+    save('fit'); renderFitness(); toast('已加入今日运动');
+  }));
+}
+$('#btnWatchSync').addEventListener('click',()=>{
+  openModal(`
+    <div class="modal-title">手表数据同步<button class="modal-close" onclick="closeModal()">×</button></div>
+    <div style="font-size:14px;line-height:1.7;color:var(--fg-dim)">
+      <p style="margin-bottom:10px">华为/荣耀手表数据接入说明：</p>
+      <p style="margin-bottom:8px">• 华为 Health Kit 需要企业资质 + 后端服务器代理才能在网页中读取数据，纯前端无法直接接入。</p>
+      <p style="margin-bottom:8px">• <b style="color:var(--primary)">当前方案</b>：手动快速录入，所有数据即时保存在你手机本地。</p>
+      <p style="margin-bottom:8px">• <b style="color:var(--green)">后续升级</b>：如你后续部署后端服务，可对接华为 Health Kit REST API 实现自动同步步数、心率、热量等。</p>
+      <p style="margin-bottom:14px">• 现在你也可以在「华为运动健康」App 查看数据后，到这里手动添加运动记录。</p>
+      <button class="btn btn-primary btn-block" onclick="closeModal()">我知道了</button>
+    </div>
+  `);
+});
+
+/* =========================================================
+   ENGLISH module
+========================================================= */
+const WORDS = [
+  {w:'abandon',p:'/əˈbændən/',m:'v. 放弃；抛弃',e:'He abandoned his plan.'},
+  {w:'benefit',p:'/ˈbenɪfɪt/',m:'n. 益处 v. 受益',e:'Exercise benefits health.'},
+  {w:'capable',p:'/ˈkeɪpəbl/',m:'adj. 有能力的',e:'She is capable of leading.'},
+  {w:'deliberate',p:'/dɪˈlɪbərət/',m:'adj. 故意的；深思熟虑的',e:'A deliberate decision.'},
+  {w:'efficient',p:'/ɪˈfɪʃnt/',m:'adj. 高效的',e:'An efficient worker.'},
+  {w:'fundamental',p:'/ˌfʌndəˈmentl/',m:'adj. 基本的 n. 基础',e:'Fundamental rights.'},
+  {w:'genuine',p:'/ˈdʒenjuɪn/',m:'adj. 真正的；真诚的',e:'A genuine smile.'},
+  {w:'highlight',p:'/ˈhaɪlaɪt/',m:'v. 强调 n. 亮点',e:'Highlight the key points.'},
+  {w:'indicate',p:'/ˈɪndɪkeɪt/',m:'v. 表明；指示',e:'Data indicates a trend.'},
+  {w:'justify',p:'/ˈdʒʌstɪfaɪ/',m:'v. 证明...正当',e:'Justify your choice.'},
+  {w:'legacy',p:'/ˈleɡəsi/',m:'n. 遗产；遗留',e:'A cultural legacy.'},
+  {w:'meticulous',p:'/məˈtɪkjələs/',m:'adj. 一丝不苟的',e:'Meticulous research.'},
+  {w:'notable',p:'/ˈnəʊtəbl/',m:'adj. 显著的；著名的',e:'A notable achievement.'},
+  {w:'obstacle',p:'/ˈɒbstəkl/',m:'n. 障碍',e:'Overcome the obstacle.'},
+  {w:'perspective',p:'/pəˈspektɪv/',m:'n. 视角；观点',e:'A new perspective.'},
+  {w:'qualify',p:'/ˈkwɒlɪfaɪ/',m:'v. 使具备资格',e:'Qualify for the job.'},
+  {w:'reluctant',p:'/rɪˈlʌktənt/',m:'adj. 不情愿的',e:'Reluctant to agree.'},
+  {w:'sustain',p:'/səˈsteɪn/',m:'v. 维持；承受',e:'Sustain growth.'},
+  {w:'tremendous',p:'/trəˈmendəs/',m:'adj. 巨大的',e:'A tremendous effort.'},
+  {w:'undermine',p:'/ˌʌndəˈmaɪn/',m:'v. 破坏；削弱',e:'Undermine confidence.'},
+  {w:'vague',p:'/veɪɡ/',m:'adj. 模糊的',e:'A vague idea.'},
+  {w:'withstand',p:'/wɪðˈstænd/',m:'v. 抵挡；经得起',e:'Withstand pressure.'},
+  {w:'yield',p:'/jiːld/',m:'v. 产出；屈服 n. 产量',e:'Yield to demand.'},
+  {w:'accomplish',p:'/əˈkʌmplɪʃ/',m:'v. 完成；实现',e:'Accomplish the goal.'},
+  {w:'bias',p:'/ˈbaɪəs/',m:'n. 偏见',e:'Cultural bias.'},
+  {w:'comprehensive',p:'/ˌkɒmprɪˈhensɪv/',m:'adj. 全面的',e:'A comprehensive report.'},
+  {w:'deteriorate',p:'/dɪˈtɪəriəreɪt/',m:'v. 恶化',e:'Conditions deteriorated.'},
+  {w:'elaborate',p:'/ɪˈlæbərət/',m:'v. 详述 adj. 精心的',e:'Elaborate on the plan.'},
+  {w:'fluctuate',p:'/ˈflʌktʃueɪt/',m:'v. 波动',e:'Prices fluctuate.'},
+  {w:'hypothesis',p:'/haɪˈpɒθəsɪs/',m:'n. 假设',e:'Test the hypothesis.'}
+];
+const GRAMMAR = [
+  {title:'一般现在时 vs 现在进行时',
+   rule:'一般现在时表示习惯或客观事实；现在进行时表示此时此刻正在发生。',
+   qs:[
+     {q:'Look! It ___ now.',o:['snow','snows','is snowing','snowed'],a:2,exp:'此刻正在下雪，用进行时。'},
+     {q:'She ___ coffee every morning.',o:['drink','drinks','is drinking','drank'],a:1,exp:'每天早上的习惯，用一般现在时，三单加 s。'},
+     {q:'Water ___ at 100°C.',o:['boil','boils','is boiling','boiled'],a:1,exp:'客观事实，用一般现在时。'}
+   ]},
+  {title:'现在完成时',
+   rule:'have/has + 过去分词，表示过去发生并对现在有影响，或持续到现在。',
+   qs:[
+     {q:'I ___ already finished the report.',o:['have','has','had','am'],a:0,exp:'already 常配现在完成时。'},
+     {q:'She ___ to Paris twice.',o:['go','went','has been','is going'],a:2,exp:'去过两次，用 has been to。'},
+     {q:'They ___ here since 2010.',o:['live','lived','have lived','are living'],a:2,exp:'since+过去时间，用现在完成时。'}
+   ]},
+  {title:'定语从句',
+   rule:'who 修饰人，which 修饰物，that 都可。where 修饰地点，when 修饰时间。',
+   qs:[
+     {q:'The man ___ called you is my boss.',o:['which','who','where','when'],a:1,exp:'修饰人用 who。'},
+     {q:'This is the city ___ I was born.',o:['which','who','where','that'],a:2,exp:'修饰地点用 where。'},
+     {q:'The book ___ I bought is great.',o:['who','where','that','when'],a:2,exp:'修饰物用 that 或 which。'}
+   ]},
+  {title:'虚拟语气',
+   rule:'与现在事实相反：if + 过去式，主句 would + 动词原形。be 动词统一用 were。',
+   qs:[
+     {q:'If I ___ you, I would accept it.',o:['am','was','were','be'],a:2,exp:'虚拟语气 be 用 were。'},
+     {q:'If he ___ harder, he would pass.',o:['studies','studied','study','had studied'],a:1,exp:'与现在相反，用过去式。'},
+     {q:'I wish I ___ more time.',o:['have','had','will have','have had'],a:1,exp:'wish 后用过去式表虚拟。'}
+   ]},
+  {title:'非谓语动词',
+   rule:'to do 表目的；doing 表伴随或主动；done 表被动或完成。',
+   qs:[
+     {q:'___ English well takes practice.',o:['Learn','Learning','To learning','Learned'],a:1,exp:'作主语用动名词。'},
+     {q:'He stopped ___ and looked at me.',o:['to read','reading','read','to reading'],a:1,exp:'stop doing 停止正在做的事。'},
+     {q:'The book ___ in 1990 is rare.',o:['write','writing','written','to write'],a:2,exp:'被动完成，用过去分词。'}
+   ]}
+];
+const SPEAK_SENTENCES = [
+  'The early bird catches the worm.',
+  'Practice makes perfect.',
+  'Where there is a will, there is a way.',
+  'Actions speak louder than words.',
+  'Better late than never.',
+  'Every cloud has a silver lining.',
+  'Rome was not built in a day.',
+  'A journey of a thousand miles begins with a single step.'
+];
+
+function dailyWordIndex(day){
+  // 基于日期的稳定5个词
+  const d = new Date(day);
+  const seed = d.getFullYear()*1000 + d.getMonth()*31 + d.getDate();
+  return seed % WORDS.length;
+}
+function renderEnglish(){
+  $('#engLearned').textContent = state.eng.learned.length;
+  $('#engWrong').textContent = state.eng.wrong.length;
+  $('#engGrammar').textContent = Object.values(state.eng.grammarProgress).filter(v=>v).length + '/' + GRAMMAR.length;
+
+  renderEngWords();
+  renderEngGrammar();
+  renderEngSpeak();
+  renderEngWrongList();
+}
+function renderEngWords(){
+  const start = dailyWordIndex(todayStr());
+  const daily = [];
+  for(let i=0;i<5;i++) daily.push(WORDS[(start+i)%WORDS.length]);
+  $('#engWords').innerHTML = daily.map((w,i)=>{
+    const learned = state.eng.learned.includes(w.w);
+    const wrong = state.eng.wrong.includes(w.w);
+    return `<div class="list-item">
+      <div class="li-main">
+        <div class="li-title">${w.w} <span style="color:var(--fg-dim);font-size:12px;font-weight:400">${w.p}</span></div>
+        <div class="li-sub">${w.m}</div>
+        <div class="li-sub" style="font-style:italic;color:var(--fg-mute)">"${w.e}"</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="btn btn-sm ${learned?'btn-primary':''}" data-word="${w.w}" data-act="ok">${learned?'已掌握':'认识'}</button>
+        <button class="btn btn-sm ${wrong?'':''}" style="${wrong?'border-color:var(--primary);color:var(--primary)':''}" data-word="${w.w}" data-act="wrong">${wrong?'已收录':'不熟'}</button>
+      </div>
+    </div>`;
+  }).join('');
+  $$('#engWords [data-act]').forEach(b=>b.addEventListener('click',()=>{
+    const w = b.dataset.word, act = b.dataset.act;
+    if(act==='ok'){
+      if(!state.eng.learned.includes(w)) state.eng.learned.push(w);
+      state.eng.wrong = state.eng.wrong.filter(x=>x!==w);
+    } else {
+      if(!state.eng.wrong.includes(w)) state.eng.wrong.push(w);
+    }
+    save('eng'); renderEnglish();
+  }));
+  // speak each word
+  $$('#engWords .li-title').forEach(t=>t.addEventListener('click',()=>{
+    const word = t.firstChild.textContent.trim();
+    speak(word);
+  }));
+}
+function renderEngGrammar(){
+  $('#engGrammarList').innerHTML = GRAMMAR.map((g,i)=>{
+    const done = state.eng.grammarProgress[i];
+    return `<div class="list-item" data-grammar="${i}">
+      <div class="li-main">
+        <div class="li-title">第 ${i+1} 关 · ${g.title}</div>
+        <div class="li-sub">${done?'<span style="color:var(--green)">已通关 ✓</span>':'3 道题通关'}</div>
+      </div>
+      <button class="btn btn-sm ${done?'':'btn-primary'}">${done?'重做':'开始'}</button>
+    </div>`;
+  }).join('');
+  $$('#engGrammarList [data-grammar]').forEach(el=>el.addEventListener('click',()=>{
+    const idx = +el.dataset.grammar;
+    startGrammarQuiz(idx);
+  }));
+}
+function startGrammarQuiz(idx){
+  const g = GRAMMAR[idx];
+  let qi = 0, correct = 0;
+  const renderQ = () => {
+    if(qi >= g.qs.length){
+      if(correct===g.qs.length) state.eng.grammarProgress[idx] = true;
+      save('eng');
+      openModal(`
+        <div class="modal-title">闯关结果<button class="modal-close" onclick="closeModal()">×</button></div>
+        <div style="text-align:center;padding:20px 0">
+          <div style="font-size:48px">${correct===g.qs.length?'🎉':'💪'}</div>
+          <div style="font-size:18px;margin:10px 0">${correct} / ${g.qs.length}</div>
+          <div style="color:var(--fg-dim);margin-bottom:16px">${correct===g.qs.length?'完美通关！':'再试一次吧'}</div>
+          <button class="btn btn-primary btn-block" onclick="closeModal()">完成</button>
+        </div>
+      `);
+      renderEnglish();
+      return;
+    }
+    const q = g.qs[qi];
+    openModal(`
+      <div class="modal-title">${g.title} · ${qi+1}/${g.qs.length}<button class="modal-close" onclick="closeModal()">×</button></div>
+      <div style="background:var(--purple-dim);padding:10px;border-radius:8px;font-size:13px;color:var(--fg-dim);margin-bottom:14px">${g.rule}</div>
+      <div style="font-size:15px;margin-bottom:14px">${q.q}</div>
+      <div id="gqOptions">
+        ${q.o.map((o,i)=>`<button class="list-item" data-opt="${i}" style="width:100%;margin-bottom:8px"><span style="flex:1;text-align:left">${o}</span></button>`).join('')}
+      </div>
+      <div id="gqFeedback" style="display:none;font-size:14px;padding:10px;border-radius:8px;margin-top:10px"></div>
+    `);
+    $$('#gqOptions [data-opt]').forEach(b=>b.addEventListener('click',()=>{
+      const opt = +b.dataset.opt;
+      const ok = opt===q.a;
+      if(ok) correct++;
+      $$('#gqOptions [data-opt]').forEach(x=>x.style.opacity='0.5');
+      b.style.opacity='1';
+      b.style.background = ok?'var(--green-dim)':'var(--primary-dim)';
+      b.style.borderColor = ok?'var(--green)':'var(--primary)';
+      const fb = $('#gqFeedback');
+      fb.style.display='block';
+      fb.style.background = ok?'var(--green-dim)':'var(--primary-dim)';
+      fb.style.color = ok?'var(--green)':'var(--primary)';
+      fb.innerHTML = `${ok?'✓ 正确':'✗ 正确答案：'+q.o[q.a]}<br><span style="color:var(--fg-dim);font-size:13px">${q.exp}</span>`;
+      setTimeout(()=>{ qi++; renderQ(); }, 1500);
+    }));
+  };
+  renderQ();
+}
+function renderEngSpeak(){
+  const s = SPEAK_SENTENCES[new Date().getDate() % SPEAK_SENTENCES.length];
+  $('#engSpeak').innerHTML = `
+    <div class="list-item" style="display:block">
+      <div style="font-size:16px;margin-bottom:8px">${s}</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm btn-primary" id="spkPlay">朗读</button>
+        <button class="btn btn-sm" id="spkRec">🎤 跟读</button>
+        <span id="spkResult" style="color:var(--fg-dim);font-size:13px;align-self:center"></span>
+      </div>
+    </div>
+  `;
+  $('#spkPlay').addEventListener('click',()=>speak(s));
+  $('#spkRec').addEventListener('click',()=>startRec(s));
+}
+function speak(text){
+  if(!('speechSynthesis' in window)){ toast('浏览器不支持语音合成'); return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang='en-US'; u.rate=0.9;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function startRec(target){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast('浏览器不支持语音识别，请用 Chrome'); return; }
+  const rec = new SR();
+  rec.lang='en-US'; rec.interimResults=false;
+  $('#spkResult').textContent = '聆听中...';
+  rec.onresult = e=>{
+    const said = e.results[0][0].transcript.trim().toLowerCase();
+    const tgt = target.toLowerCase().replace(/[^a-z\s]/g,'');
+    const sim = similarity(said, tgt);
+    $('#spkResult').innerHTML = `你说: "${said}" <br>相似度: <b style="color:${sim>0.7?'var(--green)':'var(--primary)'}">${Math.round(sim*100)}%</b>`;
+  };
+  rec.onerror = ()=>{ $('#spkResult').textContent='识别失败，请重试'; };
+  rec.start();
+}
+function similarity(a,b){
+  const m=a.length,n=b.length;
+  if(!m||!n) return 0;
+  const dp=Array.from({length:m+1},()=>Array(n+1).fill(0));
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++)
+    dp[i][j] = a[i-1]===b[j-1]? dp[i-1][j-1]+1 : Math.max(dp[i-1][j],dp[i][j-1]);
+  return 2*dp[m][n]/(m+n);
+}
+function renderEngWrongList(){
+  const list = state.eng.wrong.map(w=>WORDS.find(x=>x.w===w)).filter(Boolean);
+  $('#engWrongList').innerHTML = list.length? list.map(w=>`
+    <div class="list-item">
+      <div class="li-main">
+        <div class="li-title">${w.w} <span style="color:var(--fg-dim);font-size:12px">${w.p}</span></div>
+        <div class="li-sub">${w.m}</div>
+      </div>
+      <button class="btn btn-sm btn-primary" data-rm="${w.w}">移除</button>
+    </div>
+  `).join('') : `<div class="empty">还没有错词，继续保持</div>`;
+  $$('#engWrongList [data-rm]').forEach(b=>b.addEventListener('click',()=>{
+    state.eng.wrong = state.eng.wrong.filter(x=>x!==b.dataset.rm);
+    save('eng'); renderEnglish();
+  }));
+}
+
+/* =========================================================
+   ECONOMIST module (经济基础 + 人力资源)
+========================================================= */
+const ECO_CHAPTERS = [
+  {id:'eb1', title:'经济学基础 · 需求供给与均衡价格', subj:'经济基础',
+   qs:[
+     {q:'在其他条件不变的情况下，某种商品价格上升，其需求量通常会：',o:['增加','减少','不变','先增后减'],a:1,exp:'需求定律：价格与需求量反向变动。'},
+     {q:'下列哪项会使需求曲线向右移动？',o:['商品价格上升','消费者收入增加','替代品价格下降','互补品价格上升'],a:1,exp:'收入增加使需求增加，曲线右移。'},
+     {q:'均衡价格是指：',o:['最高价格','最低价格','供给量等于需求量时的价格','政府定价'],a:2,exp:'均衡即供求相等。'},
+     {q:'需求价格弹性的公式是：',o:['需求量变化/价格变化','需求量变化率/价格变化率','价格/需求量','需求量×价格'],a:1,exp:'弹性是变化率之比。'},
+     {q:'下列哪种商品需求弹性最小？',o:['奢侈品','替代品多的商品','生活必需品','高档耐用品'],a:2,exp:'必需品弹性小。'}
+   ]},
+  {id:'eb2', title:'经济学基础 · 消费者行为理论', subj:'经济基础',
+   qs:[
+     {q:'边际效用递减规律是指：',o:['总效用递减','边际效用随消费量增加而递减','效用不变','边际效用递增'],a:1,exp:'每多消费一单位带来的新增效用递减。'},
+     {q:'消费者均衡的条件是：',o:['边际效用相等','单位货币边际效用相等','总效用最大','价格最低'],a:1,exp:'每种商品每单位货币的边际效用相等。'},
+     {q:'无差异曲线的形状通常是：',o:['水平线','垂直线','凸向原点','凹向原点'],a:2,exp:'边际替代率递减决定凸向原点。'},
+     {q:'预算线的斜率反映：',o:['收入水平','两种商品价格之比','偏好','效用水平'],a:1,exp:'斜率=两种商品价格之比的负值。'}
+   ]},
+  {id:'eb3', title:'财政 · 公共财政职能', subj:'经济基础',
+   qs:[
+     {q:'公共财政的基本职能不包括：',o:['资源配置','收入分配','经济稳定','利润最大化'],a:3,exp:'公共财政是非营利的。'},
+     {q:'下列哪项属于财政收入？',o:['税收','政府采购','转移支付','社会救济'],a:0,exp:'税收是最主要的财政收入。'},
+     {q:'财政政策的扩张性手段是：',o:['增税','减少支出','减税增支','增税减支'],a:2,exp:'扩张=减税+增加支出。'},
+     {q:'国债的功能不包括：',o:['弥补赤字','筹集资金','调节经济','替代税收'],a:3,exp:'国债不能完全替代税收。'}
+   ]},
+  {id:'eb4', title:'货币与金融 · 货币供求', subj:'经济基础',
+   qs:[
+     {q:'M1 包括：',o:['现金+活期存款','现金+定期存款','现金+储蓄存款','全部存款'],a:0,exp:'M1=现金+活期存款。'},
+     {q:'中央银行提高再贴现率，会使：',o:['货币供给增加','货币供给减少','利率下降','投资增加'],a:1,exp:'提高再贴现率是紧缩性政策。'},
+     {q:'下列哪项是商业银行的负债业务？',o:['贷款','存款','投资','结算'],a:1,exp:'存款是银行负债。'},
+     {q:'基础货币等于：',o:['现金+准备金','现金+存款','贷款+存款','M2'],a:0,exp:'基础货币=流通中现金+准备金。'}
+   ]},
+  {id:'eb5', title:'统计 · 统计指标', subj:'经济基础',
+   qs:[
+     {q:'下列哪项是时期指标？',o:['年末人口','GDP','库存量','职工人数'],a:1,exp:'GDP 是时期指标。'},
+     {q:'平均数的计算受下列哪项影响？',o:['只受极端值','不受极端值','受所有数据','只受中位数'],a:2,exp:'平均数受所有值影响。'},
+     {q:'标准差反映数据的：',o:['集中趋势','离散程度','相关程度','增长速度'],a:1,exp:'标准差是离散程度指标。'},
+     {q:'环比发展速度与定基发展速度的关系是：',o:['无关','环比连乘等于定基','相等','倒数关系'],a:1,exp:'环比连乘积等于定基发展速度。'}
+   ]},
+  {id:'eb6', title:'会计 · 会计要素', subj:'经济基础',
+   qs:[
+     {q:'资产=负债+（）',o:['收入','费用','所有者权益','利润'],a:2,exp:'会计基本等式。'},
+     {q:'下列哪项属于流动资产？',o:['固定资产','无形资产','应收账款','长期投资'],a:2,exp:'应收账款是流动资产。'},
+     {q:'权责发生制的基础是：',o:['收付时点','权利责任发生','现金流量','银行存款'],a:1,exp:'以权利责任发生为标准。'},
+     {q:'借贷记账法的记账规则是：',o:['有借必有贷，借贷必相等','有借必有贷','借贷必相等','一借一贷'],a:0,exp:'借贷记账法规则。'}
+   ]},
+  {id:'eb7', title:'法律 · 民法基础', subj:'经济基础',
+   qs:[
+     {q:'下列哪项不属于民事权利能力？',o:['生命健康','姓名权','继承权','纳税义务'],a:3,exp:'纳税义务不是民事权利能力。'},
+     {q:'完全民事行为能力人的年龄是：',o:['8 周岁','16 周岁','18 周岁','20 周岁'],a:2,exp:'18 周岁为完全民事行为能力人。'},
+     {q:'诉讼时效一般期间为：',o:['1 年','2 年','3 年','5 年'],a:2,exp:'民法典一般诉讼时效 3 年。'},
+     {q:'下列哪项是合同生效的要件？',o:['当事人有相应能力','意思表示真实','不违反法律强制性规定','以上都是'],a:3,exp:'三者都是生效要件。'}
+   ]},
+  {id:'hr1', title:'人力资源 · 组织激励', subj:'人力资源',
+   qs:[
+     {q:'马斯洛需求层次理论中最高层次是：',o:['生理需求','安全需求','社交需求','自我实现需求'],a:3,exp:'自我实现是最高层次。'},
+     {q:'赫茨伯格双因素理论中，激励因素是：',o:['工资','工作环境','成就感和责任','公司政策'],a:2,exp:'成就感、责任、晋升是激励因素。'},
+     {q:'期望理论公式：激励=期望值×（）',o:['效价','概率','报酬','努力'],a:0,exp:'弗鲁姆期望理论 M=V×E。'},
+     {q:'公平理论关注的是：',o:['投入产出比','绝对报酬','需求层次','目标设置'],a:0,exp:'亚当斯公平理论比较投入产出比。'},
+     {q:'目标设置理论的代表人物是：',o:['马斯洛','洛克','赫茨伯格','弗鲁姆'],a:1,exp:'洛克提出目标设置理论。'}
+   ]},
+  {id:'hr2', title:'人力资源 · 领导行为', subj:'人力资源',
+   qs:[
+     {q:'管理方格理论中，团队型管理是：',o:['9,1','1,9','1,1','9,9'],a:3,exp:'9,9 为团队型，高关心人高关心生产。'},
+     {q:'领导生命周期理论中，对成熟度高的下属宜采用：',o:['命令式','说服式','参与式','授权式'],a:3,exp:'成熟度高用授权式。'},
+     {q:'路径-目标理论的提出者是：',o:['菲德勒','豪斯','布莱克','赫塞'],a:1,exp:'豪斯提出路径-目标理论。'},
+     {q:'变革型领导的特征不包括：',o:['愿景激励','个性化关怀','魅力','交易'],a:3,exp:'交易属于交易型领导。'}
+   ]},
+  {id:'hr3', title:'人力资源 · 人力资源规划', subj:'人力资源',
+   qs:[
+     {q:'人力资源规划的核心是：',o:['招聘','供需平衡','培训','薪酬'],a:1,exp:'规划核心是供需平衡。'},
+     {q:'德尔菲法属于：',o:['定量预测','定性预测','趋势分析','回归分析'],a:1,exp:'德尔菲法是专家定性预测。'},
+     {q:'下列哪项是人力资源需求预测方法？',o:['马尔可夫法','人员继承法','比率分析法','技能清单'],a:2,exp:'比率分析法是需求预测。'},
+     {q:'人员供给预测主要关注：',o:['外部市场','内部流动','招聘渠道','薪酬水平'],a:1,exp:'供给预测关注内部流动。'}
+   ]},
+  {id:'hr4', title:'人力资源 · 绩效管理', subj:'人力资源',
+   qs:[
+     {q:'KPI 的核心思想是：',o:['关键绩效指标','全面考核','360 度','平衡计分卡'],a:0,exp:'KPI=Key Performance Indicator。'},
+     {q:'平衡计分卡的四个维度不包括：',o:['财务','客户','内部流程','竞争对手'],a:3,exp:'四个维度：财务、客户、内部流程、学习成长。'},
+     {q:'360 度评估的主体不包括：',o:['上级','下属','客户','家人'],a:3,exp:'家人不是评估主体。'},
+     {q:'绩效面谈的主要目的是：',o:['批评员工','薪酬调整','反馈与改进','辞退'],a:2,exp:'面谈目的是反馈和改进。'}
+   ]},
+  {id:'hr5', title:'人力资源 · 薪酬管理', subj:'人力资源',
+   qs:[
+     {q:'下列哪项属于直接经济薪酬？',o:['基本工资','五险一金','带薪休假','培训机会'],a:0,exp:'基本工资是直接经济薪酬。'},
+     {q:'宽带薪酬的特点是：',o:['薪资等级多','薪资等级少但跨度大','固定薪资','计件薪资'],a:1,exp:'宽带：等级少、跨度大。'},
+     {q:'岗位评价的主要方法是：',o:['排序法','要素计点法','分类法','以上都是'],a:3,exp:'三种都是岗位评价方法。'},
+     {q:'自助式福利的优势是：',o:['统一标准','员工自主选择','降低成本','简化流程'],a:1,exp:'员工可按需选择。'}
+   ]},
+  {id:'hr6', title:'人力资源 · 劳动关系', subj:'人力资源',
+   qs:[
+     {q:'劳动合同期限类型不包括：',o:['固定期限','无固定期限','以完成一定工作任务为期限','口头协议'],a:3,exp:'劳动合同应书面，口头协议无效。'},
+     {q:'试用期最长不得超过：',o:['3 个月','6 个月','1 年','2 年'],a:1,exp:'劳动合同法规定试用期最长 6 个月。'},
+     {q:'经济补偿按工作年限计算，每满一年支付：',o:['半个月工资','一个月工资','两个月工资','三个月工资'],a:1,exp:'每满一年支付一个月工资。'},
+     {q:'劳动争议仲裁时效为：',o:['6 个月','1 年','2 年','3 年'],a:1,exp:'劳动争议申请仲裁时效 1 年。'}
+   ]}
+];
+
+function renderEconomist(){
+  // stats
+  const allDone = Object.values(state.eco.done).flat();
+  const wrongCount = state.eco.wrong.length;
+  $('#ecoDone').textContent = allDone.length;
+  const totalAnswered = allDone.length;
+  const correctCount = totalAnswered - wrongCount;
+  $('#ecoCorrect').textContent = totalAnswered? Math.round(correctCount/totalAnswered*100)+'%':'0%';
+  $('#ecoWrong').textContent = wrongCount;
+
+  const tab = $('[data-eco-tab].active').dataset.ecoTab;
+  if(tab==='chapters') renderEcoChapters();
+  else renderEcoWrongList();
+}
+$$('[data-eco-tab]').forEach(b=>b.addEventListener('click',()=>{
+  $$('[data-eco-tab]').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  $('#ecoChapters').style.display = b.dataset.ecoTab==='chapters'?'block':'none';
+  $('#ecoWrongList').style.display = b.dataset.ecoTab==='wrong'?'block':'none';
+  renderEconomist();
+}));
+function renderEcoChapters(){
+  const subjColor = { '经济基础':'var(--blue)', '人力资源':'var(--purple)' };
+  $('#ecoChapters').innerHTML = ECO_CHAPTERS.map(ch=>{
+    const done = (state.eco.done[ch.id]||[]).length;
+    const pct = Math.round(done/ch.qs.length*100);
+    return `<div class="card" style="padding:14px;margin-bottom:10px" data-chapter="${ch.id}">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:6px">
+        <div style="font-size:11px;color:${subjColor[ch.subj]};background:${subjColor[ch.subj]==='var(--blue)'?'var(--blue-dim)':'var(--purple-dim)'};padding:2px 8px;border-radius:6px">${ch.subj}</div>
+        <div style="font-size:12px;color:var(--fg-dim)">${done}/${ch.qs.length}</div>
+      </div>
+      <div style="font-size:14px;font-weight:500;margin-bottom:8px">${ch.title}</div>
+      <div class="progress" style="margin-bottom:8px"><div style="width:${pct}%;background:${subjColor[ch.subj]}"></div></div>
+      <button class="btn btn-sm btn-primary" data-start="${ch.id}">${done>=ch.qs.length?'复习':'开始刷题'}</button>
+    </div>`;
+  }).join('');
+  $$('#ecoChapters [data-start]').forEach(b=>b.addEventListener('click',()=>{
+    const ch = ECO_CHAPTERS.find(c=>c.id===b.dataset.start);
+    startEcoQuiz(ch);
+  }));
+}
+function startEcoQuiz(ch){
+  // 仅做未做过的题，全做过则全部重做
+  let qs = ch.qs.map((q,i)=>({q,i}));
+  const done = state.eco.done[ch.id]||[];
+  let pool = qs.filter(x=>!done.includes(x.i));
+  if(pool.length===0) pool = qs;
+  let qi = 0, correct = 0;
+  const answeredIds = [];
+  const renderQ = () => {
+    if(qi >= pool.length){
+      // save
+      state.eco.done[ch.id] = Array.from(new Set([...done, ...answeredIds]));
+      // streak
+      const today = todayStr();
+      if(state.eco.lastStudyDate !== today){
+        const y = new Date(); y.setDate(y.getDate()-1);
+        state.eco.streak = state.eco.lastStudyDate===fmtDate(y)? state.eco.streak+1 : 1;
+        state.eco.lastStudyDate = today;
+      }
+      save('eco');
+      openModal(`
+        <div class="modal-title">本次结果<button class="modal-close" onclick="closeModal()">×</button></div>
+        <div style="text-align:center;padding:20px 0">
+          <div style="font-size:48px">${correct===pool.length?'🎉':'💪'}</div>
+          <div style="font-size:18px;margin:10px 0">${correct} / ${pool.length}</div>
+          <div style="color:var(--fg-dim);margin-bottom:16px">连续学习 ${state.eco.streak} 天</div>
+          <button class="btn btn-primary btn-block" onclick="closeModal()">完成</button>
+        </div>
+      `);
+      renderEconomist();
+      return;
+    }
+    const q = pool[qi].q, qIdx = pool[qi].i;
+    openModal(`
+      <div class="modal-title">${ch.title}<button class="modal-close" onclick="closeModal()">×</button></div>
+      <div style="font-size:12px;color:var(--fg-dim);margin-bottom:10px">第 ${qi+1} / ${pool.length} 题</div>
+      <div style="font-size:15px;margin-bottom:14px;line-height:1.6">${q.q}</div>
+      <div id="ecoOpts">
+        ${q.o.map((o,i)=>`<button class="list-item" data-opt="${i}" style="width:100%;margin-bottom:8px"><span style="flex:1;text-align:left">${String.fromCharCode(65+i)}. ${o}</span></button>`).join('')}
+      </div>
+      <div id="ecoFb" style="display:none;font-size:14px;padding:10px;border-radius:8px;margin-top:10px"></div>
+    `);
+    $$('#ecoOpts [data-opt]').forEach(b=>b.addEventListener('click',()=>{
+      const opt = +b.dataset.opt;
+      const ok = opt===q.a;
+      if(ok) correct++; else {
+        state.eco.wrong.push({chapterId:ch.id, qIdx, ts:Date.now()});
+      }
+      answeredIds.push(qIdx);
+      $$('#ecoOpts [data-opt]').forEach(x=>x.style.opacity='0.5');
+      b.style.opacity='1';
+      b.style.background = ok?'var(--green-dim)':'var(--primary-dim)';
+      b.style.borderColor = ok?'var(--green)':'var(--primary)';
+      const fb = $('#ecoFb');
+      fb.style.display='block';
+      fb.style.background = ok?'var(--green-dim)':'var(--primary-dim)';
+      fb.style.color = ok?'var(--green)':'var(--primary)';
+      fb.innerHTML = `${ok?'✓ 正确':'✗ 正确答案：'+String.fromCharCode(65+q.a)}<br><span style="color:var(--fg-dim);font-size:13px">${q.exp}</span>`;
+      setTimeout(()=>{ qi++; renderQ(); }, 1500);
+    }));
+  };
+  renderQ();
+}
+function renderEcoWrongList(){
+  const list = state.eco.wrong;
+  $('#ecoWrongList').innerHTML = list.length? list.map((w,i)=>{
+    const ch = ECO_CHAPTERS.find(c=>c.id===w.chapterId);
+    const q = ch.qs[w.qIdx];
+    return `<div class="card" style="padding:12px;margin-bottom:10px">
+      <div style="font-size:11px;color:var(--fg-dim);margin-bottom:6px">${ch.title}</div>
+      <div style="font-size:14px;margin-bottom:8px">${q.q}</div>
+      <div style="font-size:13px;color:var(--green);margin-bottom:6px">正确：${q.o[q.a]}</div>
+      <div style="font-size:12px;color:var(--fg-dim)">${q.exp}</div>
+      <button class="btn btn-sm" style="margin-top:8px" data-rmwrong="${i}">已掌握，移除</button>
+    </div>`;
+  }).join('') : `<div class="empty">还没有错题，去刷题吧</div>`;
+  $$('#ecoWrongList [data-rmwrong]').forEach(b=>b.addEventListener('click',()=>{
+    state.eco.wrong.splice(+b.dataset.rmwrong,1);
+    save('eco'); renderEconomist();
+  }));
+}
+
+/* =========================================================
+   READING module
+========================================================= */
+const BOOKS = [
+  // 文学
+  {id:'b01', cat:'文学', title:'活着', author:'余华', pages:191, desc:'一部关于苦难与生命韧性的中国当代经典。'},
+  {id:'b02', cat:'文学', title:'百年孤独', author:'马尔克斯', pages:360, desc:'魔幻现实主义代表作，七代人的孤独史诗。'},
+  {id:'b03', cat:'文学', title:'平凡的世界', author:'路遥', pages:1264, desc:'中国城乡变迁中普通青年的奋斗史诗。'},
+  {id:'b04', cat:'文学', title:'追风筝的人', author:'卡勒德·胡赛尼', pages:362, desc:'关于背叛、救赎与友谊的故事。'},
+  {id:'b05', cat:'文学', title:'了不起的盖茨比', author:'菲茨杰拉德', pages:208, desc:'美国梦的幻灭与爵士时代的挽歌。'},
+  {id:'b06', cat:'文学', title:'杀死一只知更鸟', author:'哈珀·李', pages:336, desc:'关于正义、偏见与童真的南方哥特经典。'},
+  // 经管
+  {id:'b07', cat:'经管', title:'原则', author:'瑞·达利欧', pages:592, desc:'桥水基金创始人的人生与工作原则。'},
+  {id:'b08', cat:'经管', title:'穷查理宝典', author:'查理·芒格', pages:540, desc:'巴菲特搭档的智慧箴言与多元思维模型。'},
+  {id:'b09', cat:'经管', title:'思考，快与慢', author:'丹尼尔·卡尼曼', pages:432, desc:'诺贝尔奖得主揭示人类决策的两套系统。'},
+  {id:'b10', cat:'经管', title:'从0到1', author:'彼得·蒂尔', pages:224, desc:'硅谷创业教父的创新哲学。'},
+  {id:'b11', cat:'经管', title:'高效能人士的七个习惯', author:'史蒂芬·柯维', pages:336, desc:'个人管理的经典方法论。'},
+  {id:'b12', cat:'经管', title:'失控', author:'凯文·凯利', pages:712, desc:'预见了互联网、共享经济与生物科技的未来。'},
+  // 成长
+  {id:'b13', cat:'成长', title:'原子习惯', author:'詹姆斯·克利尔', pages:320, desc:'通过 1% 的微小改变构建卓越系统。'},
+  {id:'b14', cat:'成长', title:'刻意练习', author:'安德斯·艾利克森', pages:336, desc:'揭示专家级能力背后的科学训练法。'},
+  {id:'b15', cat:'成长', title:'心流', author:'米哈里·契克森米哈赖', pages:384, desc:'最优体验心理学，专注的力量。'},
+  {id:'b16', cat:'成长', title:'非暴力沟通', author:'马歇尔·卢森堡', pages:224, desc:'用观察、感受、需要、请求改善人际。'},
+  {id:'b17', cat:'成长', title:'如何阅读一本书', author:'艾德勒', pages:384, desc:'阅读方法论的奠基之作。'},
+  {id:'b18', cat:'成长', title:'终身成长', author:'卡罗尔·德韦克', pages:312, desc:'成长型思维 vs 固定型思维。'},
+  // 人文
+  {id:'b19', cat:'人文', title:'人类简史', author:'尤瓦尔·赫拉利', pages:440, desc:'从认知革命到智人称霸全球的宏大叙事。'},
+  {id:'b20', cat:'人文', title:'枪炮、病菌与钢铁', author:'戴蒙德', pages:560, desc:'地理环境如何决定文明命运。'},
+  {id:'b21', cat:'人文', title:'万历十五年', author:'黄仁宇', pages:320, desc:'大历史观下的明朝切片。'},
+  {id:'b22', cat:'人文', title:'乡土中国', author:'费孝通', pages:128, desc:'理解中国社会的经典田野笔记。'},
+  {id:'b23', cat:'人文', title:'美的历程', author:'李泽厚', pages:240, desc:'中国美学史的精炼导览。'},
+  {id:'b24', cat:'人文', title:'中国哲学简史', author:'冯友兰', pages:380, desc:'从孔孟到禅宗的中国思想脉络。'}
+];
+let rdCat = '文学';
+let rdTab = 'recommend';
+
+function renderReading(){
+  const done = state.rd.shelf.done.length;
+  const reading = state.rd.shelf.reading.length;
+  const pages = state.rd.shelf.done.reduce((s,b)=>s+(+b.total||0),0);
+  $('#rdDone').textContent = done;
+  $('#rdReading').textContent = reading;
+  $('#rdPages').textContent = pages;
+
+  const tab = $('[data-rd-tab].active').dataset.rdTab;
+  if(tab==='recommend') renderRdRecommend();
+  else renderRdShelf();
+}
+$$('[data-rd-tab]').forEach(b=>b.addEventListener('click',()=>{
+  $$('[data-rd-tab]').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  rdTab = b.dataset.rdTab;
+  $('#rdRecommend').style.display = rdTab==='recommend'?'block':'none';
+  $('#rdShelf').style.display = rdTab==='shelf'?'block':'none';
+  renderReading();
+}));
+function renderRdRecommend(){
+  const cats = ['文学','经管','成长','人文'];
+  const chipsHtml = `<div class="chips" style="margin-bottom:12px">${cats.map(c=>`<button class="chip ${c===rdCat?'active':''}" data-cat="${c}">${c}</button>`).join('')}</div>`;
+  const list = BOOKS.filter(b=>b.cat===rdCat);
+  const listHtml = list.map(b=>{
+    const inWant = state.rd.shelf.want.includes(b.id);
+    const inRead = state.rd.shelf.reading.find(x=>x.id===b.id);
+    const inDone = state.rd.shelf.done.find(x=>x.id===b.id);
+    let action = '';
+    if(inDone) action = '<span style="color:var(--green);font-size:12px">已读 ✓</span>';
+    else if(inRead) action = '<span style="color:var(--primary);font-size:12px">在读</span>';
+    else if(inWant) action = '<button class="btn btn-sm" data-rm-want="'+b.id+'">移出想读</button>';
+    else action = '<button class="btn btn-sm btn-primary" data-add-want="'+b.id+'">想读</button>';
+    return `<div class="list-item" style="display:block">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:4px">
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:600">${b.title}</div>
+          <div style="font-size:12px;color:var(--fg-dim)">${b.author} · ${b.pages} 页</div>
+        </div>
+        <div>${action}</div>
+      </div>
+      <div style="font-size:13px;color:var(--fg-dim);margin-top:4px">${b.desc}</div>
+    </div>`;
+  }).join('');
+  $('#rdRecommend').innerHTML = chipsHtml + listHtml;
+  $$('#rdRecommend [data-cat]').forEach(c=>c.addEventListener('click',()=>{ rdCat=c.dataset.cat; renderRdRecommend(); }));
+  $$('#rdRecommend [data-add-want]').forEach(b=>b.addEventListener('click',()=>{
+    state.rd.shelf.want.push(b.dataset.addWant); save('rd'); renderRdRecommend();
+  }));
+  $$('#rdRecommend [data-rm-want]').forEach(b=>b.addEventListener('click',()=>{
+    state.rd.shelf.want = state.rd.shelf.want.filter(x=>x!==b.dataset.rmWant); save('rd'); renderRdRecommend();
+  }));
+}
+function renderRdShelf(){
+  const wantList = state.rd.shelf.want.map(id=>BOOKS.find(b=>b.id===id)).filter(Boolean);
+  const readList = state.rd.shelf.reading;
+  const doneList = state.rd.shelf.done;
+
+  const renderBookCard = (book, status) => {
+    const b = BOOKS.find(x=>x.id===book.id);
+    if(!b) return '';
+    if(status==='want'){
+      return `<div class="list-item" style="display:block">
+        <div style="display:flex;justify-content:space-between;align-items:start">
+          <div style="flex:1"><div style="font-size:14px;font-weight:600">${b.title}</div><div style="font-size:12px;color:var(--fg-dim)">${b.author} · ${b.pages} 页</div></div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="btn btn-sm btn-primary" data-start="${b.id}">开始阅读</button>
+          <button class="btn btn-sm" data-rm-want="${b.id}">移除</button>
+        </div>
+      </div>`;
+    }
+    if(status==='reading'){
+      const pct = Math.min(100, Math.round(book.cur/book.total*100));
+      return `<div class="list-item" style="display:block">
+        <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:6px">
+          <div style="flex:1"><div style="font-size:14px;font-weight:600">${b.title}</div><div style="font-size:12px;color:var(--fg-dim)">${book.cur} / ${book.total} 页</div></div>
+          <button class="btn btn-sm" data-rm-read="${b.id}">×</button>
+        </div>
+        <div class="progress" style="margin-bottom:8px"><div style="width:${pct}%"></div></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm" data-progress="${b.id}">更新进度</button>
+          <button class="btn btn-sm btn-primary" data-finish="${b.id}">读完</button>
+        </div>
+      </div>`;
+    }
+    if(status==='done'){
+      const stars = '★'.repeat(book.rating||0) + '☆'.repeat(5-(book.rating||0));
+      return `<div class="list-item" style="display:block">
+        <div style="display:flex;justify-content:space-between;align-items:start">
+          <div style="flex:1"><div style="font-size:14px;font-weight:600">${b.title}</div><div style="font-size:12px;color:var(--green)">${stars} · ${book.date}</div></div>
+          <button class="btn btn-sm" data-rm-done="${b.id}">×</button>
+        </div>
+        ${book.note?`<div style="font-size:13px;color:var(--fg-dim);margin-top:6px;font-style:italic">"${escapeHtml(book.note)}"</div>`:''}
+        <button class="btn btn-sm" style="margin-top:6px" data-edit-done="${b.id}">编辑评语</button>
+      </div>`;
+    }
+    return '';
+  };
+
+  const html = `
+    <div class="section-title">想读 (${wantList.length})</div>
+    ${wantList.length? wantList.map(b=>renderBookCard(b,'want')).join('') : '<div class="empty" style="padding:16px">还没有想读的书</div>'}
+    <div class="section-title">在读 (${readList.length})</div>
+    ${readList.length? readList.map(b=>renderBookCard(b,'reading')).join('') : '<div class="empty" style="padding:16px">还没有在读的书</div>'}
+    <div class="section-title">已读 (${doneList.length})</div>
+    ${doneList.length? doneList.map(b=>renderBookCard(b,'done')).join('') : '<div class="empty" style="padding:16px">还没有读完的书</div>'}
+  `;
+  $('#rdShelf').innerHTML = html;
+
+  $$('#rdShelf [data-start]').forEach(b=>b.addEventListener('click',()=>{
+    const id=b.dataset.start; const book=BOOKS.find(x=>x.id===id);
+    state.rd.shelf.want = state.rd.shelf.want.filter(x=>x!==id);
+    state.rd.shelf.reading.push({id, cur:0, total:book.pages});
+    save('rd'); renderRdShelf();
+  }));
+  $$('#rdShelf [data-rm-want]').forEach(b=>b.addEventListener('click',()=>{
+    state.rd.shelf.want = state.rd.shelf.want.filter(x=>x!==b.dataset.rmWant); save('rd'); renderRdShelf();
+  }));
+  $$('#rdShelf [data-progress]').forEach(b=>b.addEventListener('click',()=>{
+    const id=b.dataset.progress; const r=state.rd.shelf.reading.find(x=>x.id===id);
+    openModal(`
+      <div class="modal-title">更新进度<button class="modal-close" onclick="closeModal()">×</button></div>
+      <div class="form-row"><label>当前页码 / 总页码</label>
+        <div class="form-grid2">
+          <input id="rdCur" type="number" value="${r.cur}" min="0">
+          <input id="rdTotal" type="number" value="${r.total}" min="1">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block" id="rdSaveProgress">保存</button>
+    `);
+    $('#rdSaveProgress').addEventListener('click',()=>{
+      r.cur = Math.min(parseInt($('#rdCur').value)||0, r.total);
+      r.total = parseInt($('#rdTotal').value)||r.total;
+      save('rd'); closeModal(); renderRdShelf();
+    });
+  }));
+  $$('#rdShelf [data-finish]').forEach(b=>b.addEventListener('click',()=>{
+    const id=b.dataset.finish; const book=BOOKS.find(x=>x.id===id);
+    openModal(`
+      <div class="modal-title">完成阅读<button class="modal-close" onclick="closeModal()">×</button></div>
+      <div style="font-size:14px;margin-bottom:14px">《${book.title}》读完了，给个评价吧</div>
+      <div class="form-row"><label>评分</label>
+        <div class="stars" id="rdStars" style="font-size:24px;color:var(--yellow)">
+          ${[1,2,3,4,5].map(n=>`<span data-star="${n}" style="cursor:pointer">★</span>`).join('')}
+        </div>
+      </div>
+      <div class="form-row"><label>读后感（可选）</label><textarea id="rdNote" rows="3" placeholder="记录你的感受..."></textarea></div>
+      <button class="btn btn-primary btn-block" id="rdSaveDone">完成</button>
+    `);
+    let rating=5;
+    $$('#rdStars [data-star]').forEach(s=>{
+      s.addEventListener('click',()=>{
+        rating=+s.dataset.star;
+        $$('#rdStars [data-star]').forEach(x=>x.style.opacity = +x.dataset.star<=rating?1:0.3);
+      });
+    });
+    $('#rdSaveDone').addEventListener('click',()=>{
+      state.rd.shelf.reading = state.rd.shelf.reading.filter(x=>x.id!==id);
+      state.rd.shelf.done.push({id, rating, note:$('#rdNote').value.trim(), date:todayStr(), total:book.pages});
+      save('rd'); closeModal(); renderRdShelf();
+    });
+  }));
+  $$('#rdShelf [data-edit-done]').forEach(b=>b.addEventListener('click',()=>{
+    const id=b.dataset.editDone; const d=state.rd.shelf.done.find(x=>x.id===id);
+    const book=BOOKS.find(x=>x.id===id);
+    openModal(`
+      <div class="modal-title">编辑评语<button class="modal-close" onclick="closeModal()">×</button></div>
+      <div class="form-row"><label>评分</label>
+        <div class="stars" id="rdStars2" style="font-size:24px;color:var(--yellow)">
+          ${[1,2,3,4,5].map(n=>`<span data-star="${n}" style="opacity:${n<=(d.rating||0)?1:0.3};cursor:pointer">★</span>`).join('')}
+        </div>
+      </div>
+      <div class="form-row"><label>读后感</label><textarea id="rdNote2" rows="3">${escapeHtml(d.note||'')}</textarea></div>
+      <button class="btn btn-primary btn-block" id="rdSaveEdit">保存</button>
+    `);
+    $$('#rdStars2 [data-star]').forEach(s=>s.addEventListener('click',()=>{
+      d.rating=+s.dataset.star;
+      $$('#rdStars2 [data-star]').forEach(x=>x.style.opacity = +x.dataset.star<=d.rating?1:0.3);
+    }));
+    $('#rdSaveEdit').addEventListener('click',()=>{
+      d.note = $('#rdNote2').value.trim();
+      save('rd'); closeModal(); renderRdShelf();
+    });
+  }));
+  $$('#rdShelf [data-rm-read]').forEach(b=>b.addEventListener('click',()=>{
+    state.rd.shelf.reading = state.rd.shelf.reading.filter(x=>x.id!==b.dataset.rmRead); save('rd'); renderRdShelf();
+  }));
+  $$('#rdShelf [data-rm-done]').forEach(b=>b.addEventListener('click',()=>{
+    state.rd.shelf.done = state.rd.shelf.done.filter(x=>x.id!==b.dataset.rmDone); save('rd'); renderRdShelf();
+  }));
+}
+
+/* =========================================================
+   ACCOUNT module
+========================================================= */
+const ACC_CATS = ['餐饮','交通','购物','娱乐','居家','医疗','学习','其他'];
+const ACC_CAT_COLORS = { '餐饮':'#ff6b35','交通':'#3b82f6','购物':'#8b5cf6','娱乐':'#f59e0b','居家':'#10b981','医疗':'#ef4444','学习':'#06b6d4','其他':'#64748b' };
+let accMonth = new Date();
+accMonth.setDate(1);
+
+function renderAccount(){
+  const y = accMonth.getFullYear(), m = accMonth.getMonth();
+  $('#accMonthLabel').textContent = `${y}年${m+1}月`;
+  const monthKey = `${y}-${String(m+1).padStart(2,'0')}`;
+  const entries = state.acc.entries.filter(e=>e.date.startsWith(monthKey)).sort((a,b)=>a.date<b.date?1:-1);
+  const income = entries.filter(e=>e.type==='income').reduce((s,e)=>s+(+e.amount),0);
+  const expense = entries.filter(e=>e.type==='expense').reduce((s,e)=>s+(+e.amount),0);
+  $('#accIncome').textContent = '¥'+income.toFixed(0);
+  $('#accExpense').textContent = '¥'+expense.toFixed(0);
+  $('#accBalance').textContent = '¥'+(income-expense).toFixed(0);
+
+  // budget
+  const budget = state.acc.budget||0;
+  const pct = budget? Math.min(100, Math.round(expense/budget*100)) : 0;
+  $('#accBudgetBar').style.width = pct+'%';
+  $('#accBudgetBar').style.background = pct>=100?'linear-gradient(90deg,var(--red),#f87171)':'linear-gradient(90deg,var(--blue),#60a5fa)';
+  $('#accBudgetUsed').textContent = `已花 ¥${expense.toFixed(0)}`;
+  $('#accBudgetTotal').textContent = `预算 ¥${budget}`;
+
+  // category chart
+  const catTotals = {};
+  entries.filter(e=>e.type==='expense').forEach(e=>{ catTotals[e.category]=(catTotals[e.category]||0)+(+e.amount); });
+  const totalExp = Object.values(catTotals).reduce((s,v)=>s+v,0);
+  if(totalExp>0){
+    let acc=0; const R=60, cx=80, cy=80;
+    const segs = Object.entries(catTotals).map(([cat,val])=>{
+      const pct = val/totalExp;
+      const start = acc, end = acc+pct*2*Math.PI; acc=end;
+      const x1 = cx+R*Math.cos(start-Math.PI/2), y1 = cy+R*Math.sin(start-Math.PI/2);
+      const x2 = cx+R*Math.cos(end-Math.PI/2), y2 = cy+R*Math.sin(end-Math.PI/2);
+      const large = pct>0.5?1:0;
+      return `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${R} ${R} 0 ${large} 1 ${x2} ${y2} Z" fill="${ACC_CAT_COLORS[cat]||'#64748b'}"/>`;
+    }).join('');
+    const legend = Object.entries(catTotals).sort((a,b)=>b[1]-a[1]).map(([cat,val])=>
+      `<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--fg-dim)">
+        <span style="width:8px;height:8px;border-radius:2px;background:${ACC_CAT_COLORS[cat]||'#64748b'}"></span>
+        ${cat} ¥${val.toFixed(0)} (${Math.round(val/totalExp*100)}%)
+      </div>`
+    ).join('');
+    $('#accCategoryChart').innerHTML = `
+      <div style="display:flex;gap:14px;align-items:center">
+        <svg viewBox="0 0 160 160" style="width:120px;height:120px">${segs}<circle cx="80" cy="80" r="36" fill="var(--bg2)"/><text x="80" y="76" text-anchor="middle" fill="var(--fg)" font-size="11">总支出</text><text x="80" y="92" text-anchor="middle" fill="var(--primary)" font-size="13" font-weight="700">¥${totalExp.toFixed(0)}</text></svg>
+        <div style="flex:1">${legend}</div>
+      </div>`;
+  } else {
+    $('#accCategoryChart').innerHTML = '';
+  }
+
+  // entries
+  $('#accEntries').innerHTML = entries.length? entries.map(e=>`
+    <div class="list-item" data-entry="${e.id}">
+      <div style="width:36px;height:36px;border-radius:50%;background:${ACC_CAT_COLORS[e.category]||'#64748b'}22;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <span style="font-size:11px;color:${ACC_CAT_COLORS[e.category]||'#64748b'}">${e.category.slice(0,2)}</span>
+      </div>
+      <div class="li-main">
+        <div class="li-title">${e.note||e.category}</div>
+        <div class="li-sub">${e.date} · ${e.category}</div>
+      </div>
+      <div class="li-amt" style="color:${e.type==='income'?'var(--green)':'var(--primary)'}">${e.type==='income'?'+':'-'}¥${(+e.amount).toFixed(2)}</div>
+    </div>
+  `).join('') : `<div class="empty">本月还没有记账</div>`;
+  $$('#accEntries [data-entry]').forEach(el=>el.addEventListener('click',()=>{
+    const e = state.acc.entries.find(x=>x.id===el.dataset.entry);
+    openEditEntry(e);
+  }));
+}
+$('#accPrevMonth').addEventListener('click',()=>{ accMonth.setMonth(accMonth.getMonth()-1); renderAccount(); });
+$('#accNextMonth').addEventListener('click',()=>{ accMonth.setMonth(accMonth.getMonth()+1); renderAccount(); });
+$('#btnAddEntry').addEventListener('click',()=>openEditEntry(null));
+$('#btnSetBudget').addEventListener('click',()=>{
+  openModal(`
+    <div class="modal-title">设置月度预算<button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="form-row"><label>每月支出预算(元)</label><input id="budgetInput" type="number" value="${state.acc.budget||''}" placeholder="如 3000"></div>
+    <button class="btn btn-primary btn-block" id="budgetSave">保存</button>
+  `);
+  $('#budgetSave').addEventListener('click',()=>{
+    state.acc.budget = parseFloat($('#budgetInput').value)||0;
+    save('acc'); closeModal(); renderAccount();
+  });
+});
+function openEditEntry(e){
+  const isEdit = !!e;
+  let selType = e?e.type:'expense';
+  let selCat = e?e.category:'餐饮';
+  openModal(`
+    <div class="modal-title">${isEdit?'编辑':'记一笔'}<button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="seg" style="margin-bottom:12px">
+      <button class="${selType==='expense'?'active':''}" data-t="expense">支出</button>
+      <button class="${selType==='income'?'active':''}" data-t="income">收入</button>
+    </div>
+    <div class="form-row"><label>金额</label><input id="accAmount" type="number" step="0.01" value="${e?e.amount:''}" placeholder="0.00"></div>
+    <div class="form-row"><label>分类</label>
+      <div class="chips" id="accCatChips">${ACC_CATS.map(c=>`<button class="chip ${c===selCat?'active':''}" data-cat="${c}">${c}</button>`).join('')}</div>
+    </div>
+    <div class="form-row"><label>日期</label><input id="accDate" type="date" value="${e?e.date:todayStr()}"></div>
+    <div class="form-row"><label>备注</label><input id="accNote" value="${e?escapeHtml(e.note||''):''}" placeholder="可选"></div>
+    <button class="btn btn-primary btn-block" id="accEntrySave">${isEdit?'保存':'添加'}</button>
+    ${isEdit?'<button class="btn btn-block" id="accEntryDel" style="margin-top:8px;color:var(--red)">删除</button>':''}
+  `);
+  $$('#modalBox [data-t]').forEach(b=>b.addEventListener('click',()=>{
+    $$('#modalBox [data-t]').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active'); selType=b.dataset.t;
+  }));
+  $$('#accCatChips .chip').forEach(c=>c.addEventListener('click',()=>{
+    $$('#accCatChips .chip').forEach(x=>x.classList.remove('active'));
+    c.classList.add('active'); selCat=c.dataset.cat;
+  }));
+  $('#accEntrySave').addEventListener('click',()=>{
+    const amount = parseFloat($('#accAmount').value);
+    if(!amount || amount<=0){ toast('请输入有效金额'); return; }
+    const data = { amount, type:selType, category:selCat, date:$('#accDate').value, note:$('#accNote').value.trim() };
+    if(isEdit){ Object.assign(e, data); }
+    else { state.acc.entries.push({id:uid(), ...data}); }
+    save('acc'); closeModal(); renderAccount();
+  });
+  if(isEdit){
+    $('#accEntryDel').addEventListener('click',()=>{
+      state.acc.entries = state.acc.entries.filter(x=>x.id!==e.id);
+      save('acc'); closeModal(); renderAccount();
+    });
+  }
+}
+
+/* =========================================================
+   PARENTING module (育儿知识库)
+========================================================= */
+const PARENT_AGES = [
+  {id:'0-1m', name:'0-1月', desc:'新生儿期'},
+  {id:'1-6m', name:'1-6月', desc:'婴儿早期'},
+  {id:'6-12m', name:'6-12月', desc:'婴儿后期·辅食'},
+  {id:'1-3y', name:'1-3岁', desc:'幼儿期·语言爆发'},
+  {id:'3-6y', name:'3-6岁', desc:'学龄前·社交'},
+  {id:'6-12y', name:'6-12岁', desc:'学龄期·学习'},
+  {id:'12-18y', name:'12-18岁', desc:'青春期'}
+];
+const PARENT_KB = [
+  // 0-1月
+  {age:'0-1m', q:'新生儿黄疸怎么办', a:'生理性黄疸通常在出生后2-3天出现，4-7天达高峰，10-14天消退。多喂奶促进排泄，多晒太阳（避开正午）。若黄疸出现过早（24小时内）、程度重或持续不退，需及时就医查胆红素。', tags:['黄疸','皮肤','新生儿']},
+  {age:'0-1m', q:'新生儿吐奶正常吗', a:'生理性吐奶常见，因胃呈水平位、贲门松。喂奶后竖抱拍嗝15-20分钟，少量多次喂养，避免过度喂哺。若喷射性呕吐、呕吐物带血或黄绿色，需就医。', tags:['吐奶','喂养']},
+  {age:'0-1m', q:'脐带护理方法', a:'保持脐部干燥清洁，每天用75%酒精或碘伏消毒脐带根部1-2次，尿布折叠避开脐部。脐带通常1-2周脱落，脱落后少量渗血正常。若红肿、有脓性分泌物或异味，需就医。', tags:['脐带','护理']},
+  {age:'0-1m', q:'宝宝一天睡多久', a:'新生儿每天睡眠16-20小时，昼夜不分。2-3个月开始建立昼夜节律。白天保持明亮和正常声音，晚上暗静。安全睡眠：仰卧、硬床垫、无松散被褥。', tags:['睡眠','作息']},
+  {age:'0-1m', q:'母乳喂养多久喂一次', a:'按需喂养，通常每2-3小时一次，每天8-12次。有效吸吮每次15-30分钟。判断吃饱：每天6块以上湿尿布、体重稳定增长、喂后安静满足。', tags:['母乳','喂养']},
+  // 1-6月
+  {age:'1-6m', q:'宝宝什么时候会抬头', a:'2个月俯卧能短暂抬头45度，3个月能抬头90度并稳住，4个月能用前臂支撑。多练习俯卧（tummy time）每天数次，每次几分钟，有助于颈背肌肉发育。', tags:['大运动','抬头']},
+  {age:'1-6m', q:'什么时候添加辅食', a:'一般4-6个月开始添加辅食。迹象：能竖头稳、对食物感兴趣、挺舌反射消失。第一种辅食通常是高铁米粉，由稀到稠、由少到多、由单一到混合，每种新食物观察3-5天防过敏。', tags:['辅食','喂养']},
+  {age:'1-6m', q:'宝宝便秘怎么办', a:'母乳宝宝可能数天一次大便属正常。配方奶宝宝便秘可喂少量温水。已加辅食的可吃西梅泥、梨泥、火龙果。腹部顺时针按摩、做蹬自行车运动。若大便干硬带血、腹胀哭闹需就医。', tags:['便秘','消化']},
+  {age:'1-6m', q:'宝宝什么时候会翻身', a:'4-5个月能从俯卧翻到仰卧，5-6个月能从仰卧翻到俯卧。多练习俯卧、用玩具引导。注意安全：换尿布时手不离宝宝，床栏护栏到位，避免从高处跌落。', tags:['大运动','翻身']},
+  {age:'1-6m', q:'夜奶要不要断', a:'6个月后夜奶可逐步减少。方法：逐渐延长夜间喂奶间隔、减少奶量、用安抚替代。睡前喂饱、白天规律喂养有助于断夜奶。若体重增长良好，6-9个月可完全断夜奶。', tags:['夜奶','睡眠']},
+  // 6-12月
+  {age:'6-12m', q:'辅食添加顺序', a:'4-6月：高铁米粉→蔬菜泥→水果泥。7-8月：肉泥（鸡肉→猪肉→牛肉）、蛋黄、鱼泥。9-12月：软烂碎末、手指食物。1岁前不加盐糖蜂蜜，避免过敏食物每次只加一种。', tags:['辅食','喂养']},
+  {age:'6-12m', q:'宝宝什么时候会爬', a:'7-9个月开始学爬，有的宝宝先坐后爬，有的先翻再爬，有的跳过爬直接走都正常。多给俯卧机会、用玩具引导。爬行有助于协调能力和感觉统合，但不是所有宝宝都爬。', tags:['大运动','爬行']},
+  {age:'6-12m', q:'宝宝发烧怎么处理', a:'38.5°C以下物理降温：多喝温水、减少衣物、温水擦浴（颈部、腋下、腹股沟）。38.5°C以上可用对乙酰氨基酚（3月+）或布洛芬（6月+）。3个月以下婴儿发烧、高热不退、精神差、抽搐需立即就医。', tags:['发烧','疾病']},
+  {age:'6-12m', q:'什么时候会叫爸爸妈妈', a:'6-8个月能发"baba""mama"等无意识音节，10-12个月能有意识地叫"爸爸""妈妈"。多和宝宝说话、读绘本、模仿回应。语言发育有个体差异，18个月仍无有意识叫人需评估。', tags:['语言','发育']},
+  {age:'6-12m', q:'出牙顺序和护理', a:'6-10个月出第一颗牙（下中切牙），顺序：下中→上中→上侧→下侧→第一乳磨→犬齿→第二乳磨。出牙可能烦躁流涎，给牙胶咬。出牙后用纱布或软毛刷清洁，避免奶睡龋齿。', tags:['出牙','口腔']},
+  // 1-3岁
+  {age:'1-3y', q:'宝宝什么时候会走路', a:'12-15个月独立行走，9-12个月扶站，11-12个月扶走。有的宝宝早至9个月，有的晚至18个月都正常。多赤脚、少用学步车（影响平衡和腿型），鼓励扶物行走。', tags:['大运动','走路']},
+  {age:'1-3y', q:'如何进行如厕训练', a:'18-24个月可开始，迹象：能保持2小时干爽、对排便有意识、能表达。准备儿童马桶、固定时间坐一坐、成功及时表扬、失败不责备。通常白天先会，夜间需要更久。', tags:['如厕','自理']},
+  {age:'1-3y', q:'宝宝挑食偏食怎么办', a:'家长以身作则、多种尝试（新食物可能要尝试10-15次才接受）、不强迫不奖励、定时定量、减少零食。营造愉快进餐氛围、让宝宝参与准备食物。严重挑食影响生长需咨询医生。', tags:['挑食','喂养']},
+  {age:'1-3y', q:'语言发育迟缓表现', a:'18个月无有意识词汇、24个月词汇量<50个或不会两词短句、3岁不会简单句子需评估。多读绘本、多对话、减少屏幕时间。男孩语言通常稍慢。听力问题需先排查。', tags:['语言','发育']},
+  {age:'1-3y', q:'如何处理宝宝发脾气', a:'2-3岁"可怕的2岁"常见。保持冷静不妥协无理要求、陪伴等待情绪平复、事后简单讲道理、教表达情绪的词。预防：规律作息、避免过度疲劳饥饿、给有限选择。不打骂不冷落。', tags:['情绪','管教']},
+  {age:'1-3y', q:'屏幕时间多少合适', a:'2岁以下避免屏幕，2-5岁每天不超过1小时高质量内容。家长陪伴观看、选择适合内容、避免睡前使用。过多屏幕影响语言、睡眠、注意力和视力。', tags:['屏幕','习惯']},
+  // 3-6岁
+  {age:'3-6y', q:'入园准备和分离焦虑', a:'提前2-3个月调整作息、参观幼儿园、读入园绘本、练习独立吃饭穿衣如厕。分离焦虑是正常的，家长告别要简短坚定不偷偷溜走、按时接送、接纳情绪。通常2-4周适应。', tags:['入园','社交']},
+  {age:'3-6y', q:'如何培养阅读习惯', a:'每天固定时间亲子阅读15-30分钟、选择适龄绘本、互动式阅读（提问、预测、联系生活）、家长以身作则、家里随手可拿到书。不要把阅读当任务或惩罚。', tags:['阅读','习惯']},
+  {age:'3-6y', q:'宝宝认字写字几岁开始', a:'3-4岁可认简单汉字、绘本指读；5岁左右可开始写简单字，但不要强迫大量书写。手部小肌肉发育是渐进的，过早书写影响握笔姿势。游戏化识字、生活中的汉字更有效。', tags:['识字','学习']},
+  {age:'3-6y', q:'如何培养社交能力', a:'多创造同伴交往机会、教基本社交用语（你好、谢谢、对不起、可以一起玩吗）、角色扮演练习、不替孩子解决所有冲突、引导思考对方感受。分享需引导不强迫。', tags:['社交','情商']},
+  {age:'3-6y', q:'如何培养专注力', a:'不打断孩子专注的活动、减少屏幕和过度刺激、提供适合年龄的拼图/积木/绘本、一次给1-2个玩具、户外运动充足。3岁专注5-10分钟、4岁10-15分钟、5-6岁15-20分钟正常。', tags:['专注力','习惯']},
+  {age:'3-6y', q:'孩子说谎怎么办', a:'3-4岁"愿望性说谎"是认知发展正常表现，不急于贴标签。了解原因、不严惩、鼓励诚实。5-6岁有意说谎需关注：是否模仿、是否怕惩罚。诚实品质需家长以身作则。', tags:['品德','管教']},
+  // 6-12岁
+  {age:'6-12y', q:'如何培养学习习惯', a:'固定学习时间和地点、先难后易、番茄钟法（25分钟+5分钟休息）、自己整理书包和作业、家长检查但不代劳。养成预习-听讲-复习-作业-检查的闭环。', tags:['学习','习惯']},
+  {age:'6-12y', q:'如何处理作业拖延', a:'了解原因（太难/无聊/无动力/分心）、拆分任务小步前进、完成即时肯定、约定规则先作业后玩、减少环境干扰。不要全程盯梢，培养自主性。严重拖延需排查注意力问题。', tags:'学习,拖延'},
+  {age:'6-12y', q:'如何培养阅读理解能力', a:'每天阅读30分钟以上、读完复述/讨论、提问式阅读（人物、情节、感受、联系自己）、做读书笔记、精读与泛读结合。不要只做阅读理解题，真实阅读更有价值。', tags:['阅读','学习']},
+  {age:'6-12y', q:'如何培养数学思维', a:'生活中的数学（购物、烹饪、时间）、游戏化（数独、24点、逻辑游戏）、画图解题、一题多解、错题分析思路而非答案。不要超前学习，理解比速度重要。', tags:['数学','学习']},
+  {age:'6-12y', q:'如何陪伴不焦虑', a:'关注过程非结果、不和别人家孩子比、接纳孩子的节奏、家校沟通但不传递焦虑、保留玩耍和运动时间、家长自我成长。父母的情绪稳定是孩子最好的底色。', tags:['教育','心理']},
+  {age:'6-12y', q:'孩子沉迷游戏怎么办', a:'约定规则（时间、内容、前提）、家长以身作则减少手机使用、提供替代活动（运动、阅读、动手）、了解游戏内容、不简单禁止。严重沉迷需关注心理需求和社交困境。', tags:['游戏','屏幕']},
+  // 12-18岁
+  {age:'12-18y', q:'青春期沟通技巧', a:'倾听多于说教、不在情绪上头时谈话、尊重隐私和独立空间、用"我观察到"代替"你总是"、承认自己的局限、分享而非教导。关系先于教育，关系坏了教育无效。', tags:['青春期','沟通']},
+  {age:'12-18y', q:'青春期叛逆怎么办', a:'叛逆是独立宣言，正常且必要。抓大放小（原则问题坚持，小事放手）、避免权力斗争、给选择权和后果承担、保持连接不疏远、找第三方信任的人。极端行为（自伤、辍学）需专业介入。', tags:['青春期','管教']},
+  {age:'12-18y', q:'如何谈青春期性教育', a:'越早越好、自然不尴尬、回答问题不回避、用科学术语、强调尊重和边界、区分信息来源。家长不是唯一来源但要做信任的来源。书籍辅助：《我们的身体》《青春期那些事》。', tags:['青春期','性教育']},
+  {age:'12-18y', q:'青春期学业压力', a:'关注情绪和睡眠、不额外加压、帮助拆解目标、允许失败和休息、运动和爱好是减压阀、必要时寻求心理咨询。家长要做"容器"而非"放大器"。', tags:['青春期','压力']},
+  {age:'12-18y', q:'青春期早恋怎么处理', a:'不视如洪水猛兽、开放对话了解情况、传递健康关系观念（尊重、边界、责任）、约定底线、不偷看隐私。禁止反而推向隐瞒，沟通才有影响。', tags:['青春期','早恋']}
+];
+const PARENT_HOT = [
+  '宝宝发烧怎么处理','如何培养阅读习惯','宝宝便秘怎么办','青春期沟通技巧',
+  '如何处理宝宝发脾气','辅食添加顺序','孩子沉迷游戏怎么办','如何培养专注力'
+];
+
+let parentAge = '';
+function renderParenting(){
+  // 年龄段 chips
+  $('#parentAgeChips').innerHTML = PARENT_AGES.map(a=>
+    `<button class="chip ${parentAge===a.id?'active':''}" data-age="${a.id}">${a.name}</button>`
+  ).join('') + `<button class="chip ${parentAge===''?'active':''}" data-age="">全部</button>`;
+  $$('#parentAgeChips [data-age]').forEach(c=>c.addEventListener('click',()=>{
+    parentAge = c.dataset.age; renderParenting();
+  }));
+
+  // 热门话题
+  $('#parentHot').innerHTML = PARENT_HOT.map(h=>
+    `<button class="chip" data-hot="${h}" style="margin-bottom:6px">${h}</button>`
+  ).join('');
+  $$('#parentHot [data-hot]').forEach(c=>c.addEventListener('click',()=>{
+    $('#parentSearch').value = c.dataset.hot;
+    doParentSearch();
+  }));
+
+  // 默认显示全部
+  if(!$('#parentResults').innerHTML) doParentSearch();
+  renderParentSaved();
+}
+function doParentSearch(){
+  const kw = $('#parentSearch').value.trim().toLowerCase();
+  let list = PARENT_KB;
+  if(parentAge) list = list.filter(x=>x.age===parentAge);
+  if(kw){
+    list = list.filter(x=>{
+      const tags = Array.isArray(x.tags)? x.tags : [x.tags];
+      return x.q.toLowerCase().includes(kw) || x.a.toLowerCase().includes(kw) ||
+             tags.some(t=>t.toLowerCase().includes(kw));
+    });
+  }
+  if(list.length===0){
+    $('#parentResults').innerHTML = `<div class="empty">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      没找到相关问题，试试换个关键词<br>或查看其他年龄段
+    </div>`;
+    return;
+  }
+  $('#parentResults').innerHTML = list.map((item,i)=>`
+    <div class="list-item" style="display:block">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:8px;margin-bottom:6px">
+        <div style="font-size:14px;font-weight:600;flex:1">${item.q}</div>
+        <span style="font-size:10px;color:var(--teal);background:#e0f7fa;padding:2px 6px;border-radius:4px;white-space:nowrap">${PARENT_AGES.find(a=>a.id===item.age)?.name||item.age}</span>
+      </div>
+      <div style="font-size:13px;color:var(--fg-dim);line-height:1.6;margin-bottom:8px">${item.a}</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-sm" data-save="${i}" data-q="${escapeHtml(item.q)}">收藏</button>
+      </div>
+    </div>
+  `).join('');
+  $$('#parentResults [data-save]').forEach(b=>b.addEventListener('click',()=>{
+    const q = b.dataset.q;
+    if(!state.parenting.saved.includes(q)){
+      state.parenting.saved.push(q);
+      save('parenting'); renderParentSaved(); toast('已收藏');
+    } else { toast('已收藏过'); }
+  }));
+}
+$('#btnParentSearch').addEventListener('click', doParentSearch);
+$('#parentSearch').addEventListener('keydown', e=>{ if(e.key==='Enter') doParentSearch(); });
+function renderParentSaved(){
+  const list = state.parenting.saved.map(q=>PARENT_KB.find(x=>x.q===q)).filter(Boolean);
+  $('#parentSaved').innerHTML = list.length? list.map((item,i)=>
+    `<div class="list-item" style="display:block">
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:8px;margin-bottom:6px">
+        <div style="font-size:14px;font-weight:600;flex:1">${item.q}</div>
+        <button class="todo-del show" data-rmsave="${i}">×</button>
+      </div>
+      <div style="font-size:13px;color:var(--fg-dim);line-height:1.6">${item.a}</div>
+    </div>`
+  ).join('') : `<div class="empty">还没有收藏，看到有用的知识记得收藏</div>`;
+  $$('#parentSaved [data-rmsave]').forEach(b=>b.addEventListener('click',()=>{
+    state.parenting.saved.splice(+b.dataset.rmsave,1);
+    save('parenting'); renderParentSaved();
+  }));
+}
+
+
+$('#btnExport').addEventListener('click',()=>{
+  const data = {
+    todo:state.todo, news:state.news, fit:state.fit, eng:state.eng, eco:state.eco, rd:state.rd, acc:state.acc, parenting:state.parenting, set:state.set,
+    _exportedAt: new Date().toISOString(), _version: 1
+  };
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `workbench-backup-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('已导出备份文件');
+});
+$('#btnImport').addEventListener('click',()=>{ $('#importFile').click(); });
+$('#importFile').addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    try{
+      const data = JSON.parse(ev.target.result);
+      ['todo','news','fit','eng','eco','rd','acc','parenting','set'].forEach(k=>{ if(data[k]){ state[k]=data[k]; save(k); } });
+      toast('备份已导入');
+      renderHeader(); renderTodo(); renderNews(); renderFitness(); renderEnglish(); renderEconomist(); renderReading(); renderAccount(); renderParenting();
+    }catch(err){ toast('文件格式错误'); }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+});
+
+</script>
+</body>
+</html>
